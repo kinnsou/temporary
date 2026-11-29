@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-11-28T11:00:40Z",
-    "sourceCount": 704,
-    "includedCount": 696
+    "updatedAt": "2026-11-29T11:00:38Z",
+    "sourceCount": 707,
+    "includedCount": 699
   },
   "words": [
+    {
+      "word": "headache",
+      "meaning": "頭痛",
+      "example": "I have a headache today.",
+      "translation": "我今天頭痛。",
+      "firstSeen": "2026-11-29",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "fit",
+      "meaning": "合身",
+      "example": "These shoes fit me now.",
+      "translation": "這雙鞋現在穿起來很合腳。",
+      "firstSeen": "2026-11-29",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "start",
+      "meaning": "開始",
+      "example": "I start my homework at seven every evening.",
+      "translation": "我每天晚上七點開始寫功課。",
+      "firstSeen": "2026-11-29",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "open",
       "meaning": "打開",
