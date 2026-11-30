@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-11-29T11:00:38Z",
-    "sourceCount": 707,
-    "includedCount": 699
+    "updatedAt": "2026-11-30T11:00:41Z",
+    "sourceCount": 710,
+    "includedCount": 702
   },
   "words": [
+    {
+      "word": "once",
+      "meaning": "一次",
+      "example": "I go to the library once a week.",
+      "translation": "我每週去一次圖書館。",
+      "firstSeen": "2026-11-30",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "toy",
+      "meaning": "玩具",
+      "example": "My brother plays with his new toy after school.",
+      "translation": "我弟弟放學後會玩他的新玩具。",
+      "firstSeen": "2026-11-30",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "lion",
+      "meaning": "獅子",
+      "example": "We saw a lion at the zoo.",
+      "translation": "我們在動物園看到一隻獅子。",
+      "firstSeen": "2026-11-30",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "headache",
       "meaning": "頭痛",
