@@ -47,7 +47,7 @@ body{display:flex;justify-content:center;align-items:center;overscroll-behavior:
 <body>
 <div id="root"></div>
 <script type="text/babel" data-presets="env,react">
-const {useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback}=React;
+const {useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback,useContext}=React;
 
 /* ══ Characters ══════════════════════════════════════════ */
 const CHARACTERS=[
@@ -639,12 +639,15 @@ function Confetti({active}){
   </div>);
 }
 
+const NavBadgeContext=React.createContext({});
 function BottomNav({screen,onNav,pc}){
-  const tabs=[{id:'home',icon:'🏠',label:'首頁'},{id:'flash',icon:'📖',label:'單字卡'},{id:'map',icon:'🗺️',label:'闖關'},{id:'rank',icon:'🏆',label:'排行榜'}];
+  const badges=useContext(NavBadgeContext)||{};
+  const tabs=[{id:'home',icon:'🏠',label:'首頁'},{id:'flash',icon:'📖',label:'單字卡'},{id:'map',icon:'🗺️',label:'闖關'},{id:'cognate',icon:'🔑',label:'親戚圖鑑'},{id:'rank',icon:'🏆',label:'排行榜'}];
   return(<div style={{display:'flex',borderTop:'1px solid #f0f0f0',background:'#fff',flexShrink:0,paddingBottom:'max(8px,env(safe-area-inset-bottom))'}}>
     {tabs.map(t=>(
-      <button key={t.id} onClick={()=>onNav(t.id)} style={{flex:1,padding:'10px 0 4px',border:'none',background:'none',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',gap:2,color:screen===t.id?pc:'#ccc',transition:'color 0.2s'}}>
+      <button key={t.id} onClick={()=>onNav(t.id)} style={{flex:1,padding:'10px 0 4px',border:'none',background:'none',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',gap:2,color:screen===t.id?pc:'#ccc',transition:'color 0.2s',position:'relative'}}>
         <span style={{fontSize:22}}>{t.icon}</span>
+        {badges[t.id]>0&&<span style={{position:'absolute',top:5,left:'calc(50% + 7px)',minWidth:17,height:17,borderRadius:9,background:'#f43f5e',color:'#fff',fontSize:10,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center',padding:'0 4px',boxShadow:'0 1px 4px rgba(244,63,94,.45)'}}>{badges[t.id]>99?'99+':badges[t.id]}</span>}
         <span style={{fontSize:9,fontWeight:800}}>{t.label}</span>
         {screen===t.id&&<div style={{width:18,height:3,borderRadius:3,background:pc,marginTop:1}}/>}
       </button>
@@ -1022,7 +1025,7 @@ function OnboardingScreen({onDone,pc}){
 }
 
 /* ══ HOME ════════════════════════════════════════════════ */
-function HomeScreen({charSrc,charName,studentName,stats,todaySet,dateLabel,onNav,onSelectChar,pc,fb,refreshFb}){
+function HomeScreen({charSrc,charName,studentName,stats,todaySet,dateLabel,onNav,onSelectChar,pc,fb,refreshFb,cognateInfo}){
   const [expanded,setExpanded]=useState(null);
   const statItems=[
     {icon:'🔥',val:stats.streak,label:'連續天數',color:'#FF6B47'},
@@ -1056,6 +1059,15 @@ function HomeScreen({charSrc,charName,studentName,stats,todaySet,dateLabel,onNav
       <div style={{marginBottom:18}}>
         <PetCard fb={fb} refreshFb={refreshFb} onSelectPet={onSelectChar} onStart={()=>onNav('map')} pc={pc}/>
       </div>
+
+      {cognateInfo&&<button onClick={()=>onNav('cognate')} style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'12px 14px',marginBottom:18,borderRadius:20,border:'1.5px solid #ddd6fe',background:'linear-gradient(135deg,#fffaf0,#f5f3ff)',cursor:'pointer',fontFamily:'inherit',textAlign:'left',boxShadow:'0 2px 10px rgba(124,58,237,.08)'}}>
+        <span style={{fontSize:30}}>🔑</span>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:15,fontWeight:900,color:'#1a1a2e'}}>親戚圖鑑 <span style={{fontSize:12,color:'#7c3aed'}}>{cognateInfo.found}/{cognateInfo.total}</span></div>
+          <div style={{fontSize:11,fontWeight:800,color:cognateInfo.canNow>0?'#f43f5e':'#94a3b8'}}>{cognateInfo.canNow>0?`✨ 今天還可以解鎖 ${cognateInfo.canNow} 張親戚卡！`:cognateInfo.ready>0?'今天的親戚卡收集完了，明天再來！':'全部收集完成！🎉'}</div>
+        </div>
+        <span style={{fontSize:16,color:'#c4b5fd'}}>›</span>
+      </button>}
 
       <div style={{marginBottom:18}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10,gap:8}}>
@@ -2155,6 +2167,233 @@ function ConfirmExitQuizModal({onYes,onNo}){
   </div>);
 }
 
+/* ══ 親戚圖鑑：格林法則親戚卡 ═══════════════════════════ */
+// Each card pairs an "old-home" English word (easy) with its Latin/Greek cousin (hard).
+// [x] marks the letters that swapped. Every pair shares one Proto-Indo-European root and the
+// consonants line up by Grimm's law (checked against etymonline before adding a card).
+const GRIMM_RULES=[
+  {key:'pf', from:'p',   to:'f', color:'#f59e0b',ex:['pedal','foot']},
+  {key:'tth',from:'t',   to:'th',color:'#8b5cf6',ex:['tricycle','three']},
+  {key:'kh', from:'c／k',to:'h', color:'#f43f5e',ex:['courage','heart']},
+  {key:'dt', from:'d',   to:'t', color:'#0ea5e9',ex:['dentist','tooth']},
+  {key:'gk', from:'g',   to:'k', color:'#16a34a',ex:['recognize','know']},
+  {key:'fb', from:'f',   to:'b', color:'#ec4899',ex:['fragile','break']},
+  {key:'fd', from:'f',   to:'d', color:'#7c3aed',ex:['foreign','door'],surprise:true},
+  {key:'hg', from:'h',   to:'g', color:'#0891b2',ex:['hotel','guest'],surprise:true},
+];
+const GRIMM_RULE_MAP=Object.fromEntries(GRIMM_RULES.map(r=>[r.key,r]));
+const COGNATES=[
+  {id:'three',rule:'tth',easy:'three',easyZh:'三',hard:'tricycle',hardZh:'三輪車',em:'[th]ree',hm:'[t]ricycle',swaps:['t→th'],root:'tri-（拉丁文、希臘文：三）',note:'tricycle 三輪車有三個輪子。t 換成 th，tri 就變成 three！',bonus:'triangle 三角形、trio 三人組',triggers:['three','third','tricycle','triangle']},
+  {id:'two',rule:'dt',easy:'two',easyZh:'二',hard:'double',hardZh:'兩倍',em:'[t]wo',hm:'[d]ouble',swaps:['d→t'],root:'duo（拉丁文：二）',note:'double 是兩倍。d 換成 t，du- 就變成 two！',bonus:'duet 二重唱',triggers:['two','twice','twin','double']},
+  {id:'ten',rule:'dt',easy:'ten',easyZh:'十',hard:'December',hardZh:'十二月',em:'[t]en',hm:'[D]ecember',swaps:['d→t'],root:'decem（拉丁文：十）',note:'古羅馬的曆法裡，December 是第 10 個月！d 換成 t，dec 就變成 ten。',bonus:'decade 十年',triggers:['ten','december','decade']},
+  {id:'eight',rule:'kh',easy:'eight',easyZh:'八',hard:'octopus',hardZh:'章魚',em:'ei[gh]t',hm:'o[c]topus',swaps:['c→gh'],root:'octo（拉丁文、希臘文：八）',note:'octopus 章魚有八隻腳。c 換成 gh，oct 就變成 eight！',bonus:'October 十月（古羅馬曆的第 8 個月）',triggers:['eight','eighth','octopus','october']},
+  {id:'hundred',rule:'kh',easy:'hundred',easyZh:'一百',hard:'century',hardZh:'世紀（一百年）',em:'[h]undred',hm:'[c]entury',swaps:['c→h'],root:'centum（拉丁文：一百）',note:'century 是一百年。c 換成 h，cen- 就跟 hun-dred 是一家人！',bonus:'percent 百分比（每一百）、cent 一分錢',triggers:['hundred','century','percent','cent']},
+  {id:'foot',rule:'pf',easy:'foot',easyZh:'腳',hard:'pedal',hardZh:'踏板',em:'[f]oo[t]',hm:'[p]e[d]al',swaps:['p→f','d→t'],root:'ped-（拉丁文：腳）',note:'pedal 是用腳踩的踏板。p 換成 f、d 換成 t，ped 就變成 foot！',bonus:'pedestrian 行人（用腳走路的人）',triggers:['foot','feet','pedal']},
+  {id:'tooth',rule:'dt',easy:'tooth',easyZh:'牙齒',hard:'dentist',hardZh:'牙醫',em:'[t]oo[th]',hm:'[d]en[t]ist',swaps:['d→t','t→th'],root:'dent-（拉丁文：牙齒）',note:'dentist 是照顧牙齒（dent）的人。d 換成 t、t 換成 th，dent 就變成 tooth！',bonus:'dental 牙齒的',triggers:['tooth','teeth','dentist']},
+  {id:'heart',rule:'kh',easy:'heart',easyZh:'心',hard:'courage',hardZh:'勇氣',em:'[h]eart',hm:'[c]ourage',swaps:['c→h'],root:'cor（拉丁文：心）',note:'courage 勇氣，就是「很有心」。c 換成 h，cor 就變成 heart！',bonus:'record 記錄（re＋cord：放回心裡記住）、cardio 有氧運動（練心臟）',triggers:['heart','courage']},
+  {id:'head',rule:'kh',easy:'head',easyZh:'頭',hard:'captain',hardZh:'隊長、船長',em:'[h]ead',hm:'[c]aptain',swaps:['c→h'],root:'caput（拉丁文：頭）',note:'captain 是隊伍裡的「頭頭」。c 換成 h，cap- 就跟 head 是一家人！',bonus:'capital 首都（國家的頭）',triggers:['head','captain','capital']},
+  {id:'knee',rule:'gk',easy:'knee',easyZh:'膝蓋',hard:'polygon',hardZh:'多邊形',em:'[k]nee',hm:'poly[g]on',swaps:['g→k'],root:'gony／gonia（希臘文：膝蓋、角）',note:'膝蓋彎起來就是一個「角」。polygon＝很多（poly）角（gon）。g 換成 k，就是 knee！',bonus:'',triggers:['knee','kneel','polygon']},
+  {id:'father',rule:'pf',easy:'father',easyZh:'爸爸',hard:'paternal',hardZh:'爸爸那邊的',em:'[f]a[th]er',hm:'[p]a[t]ernal',swaps:['p→f','t→th'],root:'pater（拉丁文：爸爸）',note:'paternal grandma 就是爸爸那邊的奶奶。p 換成 f、t 換成 th，pater 就變成 father！',bonus:'patriot 愛國者（原意：愛「爸爸的土地」）',triggers:['father','paternal','patriot']},
+  {id:'mother',rule:'tth',easy:'mother',easyZh:'媽媽',hard:'maternal',hardZh:'媽媽那邊的',em:'mo[th]er',hm:'ma[t]ernal',swaps:['t→th'],root:'mater（拉丁文：媽媽）',note:'maternal grandpa 就是媽媽那邊的外公。t 換成 th，mater 就變成 mother！',bonus:'',triggers:['mother','maternal']},
+  {id:'brother',rule:'fb',easy:'brother',easyZh:'兄弟',hard:'fraternal',hardZh:'兄弟般的',em:'[b]ro[th]er',hm:'[f]ra[t]ernal',swaps:['f→b','t→th'],root:'frater（拉丁文：兄弟）',note:'fraternal 是兄弟般的。f 換成 b、t 換成 th，frater 就變成 brother！',bonus:'',triggers:['brother','fraternal']},
+  {id:'fish',rule:'pf',easy:'fish',easyZh:'魚',hard:'Pisces',hardZh:'雙魚座',em:'[f]ish',hm:'[P]isces',swaps:['p→f'],root:'piscis（拉丁文：魚）',note:'雙魚座 Pisces 畫的就是兩條魚。p 換成 f，pis- 就變成 fish！',bonus:'',triggers:['fish','pisces']},
+  {id:'corn',rule:'gk',easy:'corn',easyZh:'玉米、穀物',hard:'grain',hardZh:'穀粒',em:'[c]orn',hm:'[g]rain',swaps:['g→c'],root:'granum（拉丁文：穀粒）',note:'grain 是一粒一粒的穀子。g 換成 c（k 的音），gran 就變成 corn！',bonus:'',triggers:['corn','grain']},
+  {id:'eat',rule:'dt',easy:'eat',easyZh:'吃',hard:'edible',hardZh:'可以吃的',em:'ea[t]',hm:'e[d]ible',swaps:['d→t'],root:'edere（拉丁文：吃）',note:'edible 是「可以吃的」。d 換成 t，ed 就變成 eat！',bonus:'',triggers:['eat','edible']},
+  {id:'cold',rule:'gk',easy:'cold',easyZh:'冷的',hard:'gelato',hardZh:'義式冰淇淋',em:'[c]old',hm:'[g]elato',swaps:['g→c'],root:'gelu（拉丁文：結冰）',note:'gelato 冰冰的！g 換成 c（k 的音），gel 就變成 col-d。',bonus:'jelly 果凍（冷了就凝固）、cool 涼的',triggers:['cold','cool','jelly','gelato']},
+  {id:'wheel',rule:'kh',easy:'wheel',easyZh:'輪子',hard:'bicycle',hardZh:'腳踏車',em:'[wh]eel',hm:'bi[c]ycle',swaps:['c→wh'],root:'kyklos（希臘文：輪子、圓圈）',note:'bicycle＝bi（二）＋cycle（輪子）。c 的 k 音換成 wh，就變成 wheel！',bonus:'recycle 回收（再轉一圈）',triggers:['wheel','bicycle','cycle','recycle']},
+  {id:'horn',rule:'kh',easy:'horn',easyZh:'角、喇叭',hard:'unicorn',hardZh:'獨角獸',em:'[h]orn',hm:'uni[c]orn',swaps:['c→h'],root:'cornu（拉丁文：角）',note:'unicorn 獨角獸＝uni（一）＋corn（角）。c 換成 h，corn 就變成 horn！',bonus:'corner 角落（也是「角」）',triggers:['horn','unicorn','corner']},
+  {id:'sit',rule:'dt',easy:'sit',easyZh:'坐',hard:'president',hardZh:'總統、會長',em:'si[t]',hm:'presi[d]ent',swaps:['d→t'],root:'sedere（拉丁文：坐）',note:'president＝坐在（sid）最前面（pre）的人。d 換成 t，sid 就變成 sit！',bonus:'',triggers:['sit','seat','president']},
+  {id:'know',rule:'gk',easy:'know',easyZh:'知道',hard:'recognize',hardZh:'認出來',em:'[k]now',hm:'reco[g]nize',swaps:['g→k'],root:'gnoscere（拉丁文：知道）',note:'recognize 是認出來。g 換成 k，gno 就變成 know！know 開頭不發音的 k，就是當年那個 g 變的。',bonus:'ignore 不理會（i＋gno：不想知道）',triggers:['know','knowledge','recognize','ignore']},
+  {id:'kind',rule:'gk',easy:'kind',easyZh:'親切的',hard:'gentle',hardZh:'溫柔的',em:'[k]ind',hm:'[g]entle',swaps:['g→k'],root:'gens（拉丁文：家族）',note:'gentle 和 kind 都是「像一家人一樣溫和」。g 換成 k，gen 就跟 kin（親人）、kind 是一家人！',bonus:'gene 基因（家族遺傳）',triggers:['kind','gentle','gently']},
+  {id:'have',rule:'kh',easy:'have',easyZh:'有',hard:'capture',hardZh:'抓住、捕捉',em:'[h]a[v]e',hm:'[c]a[p]ture',swaps:['c→h','p→v'],root:'capere（拉丁文：抓住）',note:'capture 是抓住，抓到了就「有」了！c 換成 h、p 換成 v，cap 就變成 hav-e。',bonus:'⚠️ habit 長得很像 have，其實不是親戚！',triggers:['have','capture']},
+  {id:'full',rule:'pf',easy:'full',easyZh:'滿的',hard:'plenty',hardZh:'很多、充足',em:'[f]ull',hm:'[p]lenty',swaps:['p→f'],root:'plenus（拉丁文：滿的）',note:'plenty 是滿滿、很多。p 換成 f，ple- 就跟 full 是一家人！',bonus:'complete 完成（全部填滿）',triggers:['full','fill','plenty','complete']},
+  {id:'first',rule:'pf',easy:'first',easyZh:'第一',hard:'primary',hardZh:'最初的、小學的',em:'[f]irst',hm:'[p]rimary',swaps:['p→f'],root:'primus（拉丁文：第一）',note:'primary school 小學，就是「第一階段」的學校。p 換成 f，pri- 就跟 first 是一家人！',bonus:'prince 王子（拉丁文原意：排第一的人）',triggers:['first','primary','prince']},
+  {id:'break',rule:'fb',easy:'break',easyZh:'打破',hard:'fragile',hardZh:'易碎的',em:'[b]rea[k]',hm:'[f]ra[g]ile',swaps:['f→b','g→k'],root:'frangere（拉丁文：打破）',note:'箱子上寫 FRAGILE＝容易破。f 換成 b、g 換成 k，frag 就變成 break！',bonus:'',triggers:['break','fragile']},
+  {id:'bloom',rule:'fb',easy:'bloom',easyZh:'開花',hard:'flower',hardZh:'花',em:'[b]loom',hm:'[f]lower',swaps:['f→b'],root:'flos（拉丁文：花）',note:'這張反過來：flower 其實是拉丁文來的，bloom 才是英文老家的字。f 換成 b，flo 就變成 blo-om！',bonus:'blossom 花朵',triggers:['flower','bloom','blossom'],prompt:'hard'},
+  {id:'guest',rule:'hg',easy:'guest',easyZh:'客人',hard:'hotel',hardZh:'飯店',em:'[g]uest',hm:'[h]otel',swaps:['h→g'],root:'hospes（拉丁文：客人）',note:'hotel 和 hospital 都是照顧客人（guest）的地方。h 換成 g，ho- 就跟 gue-st 是一家人！',bonus:'hospital 醫院、host 主人',triggers:['guest','hotel','hospital','host'],prompt:'hard'},
+  {id:'door',rule:'fd',easy:'door',easyZh:'門',hard:'foreign',hardZh:'外國的',em:'[d]oor',hm:'[f]oreign',swaps:['f→d'],root:'foris（拉丁文：門外）',note:'foreign 原意是「門外的」。很古老的一個音，拉丁文變成 f、英文變成 d，所以 door 和 foreign 是親戚！',bonus:'',triggers:['door','foreign','foreigner']},
+  {id:'do',rule:'fd',easy:'do',easyZh:'做',hard:'factory',hardZh:'工廠',em:'[d]o',hm:'[f]actory',swaps:['f→d'],root:'facere（拉丁文：做）',note:'factory 是「做」東西的地方。跟 door 一樣，拉丁文的 f 對上英文的 d！',bonus:'fact 事實（已經做成的事）',triggers:['do','factory','fact']},
+];
+const COGNATE_MAP=Object.fromEntries(COGNATES.map(c=>[c.id,c]));
+const COGNATE_REWARD_FOOD=1;
+const COGNATE_DAILY_LIMIT=3;   // same rhythm as the 3 daily words; ~10 days to finish the album
+// Hard words that are ALSO true cousins of another card's word (tricycle has cycle = wheel, bicycle has bi = two,
+// octopus has pus = foot, president has pre- like first, polygon has poly like full) — never offer them as wrong options.
+const COGNATE_AVOID=(()=>{const pairs=[['wheel','three'],['wheel','two'],['foot','eight'],['first','sit'],['full','knee']];const m={};pairs.forEach(([a,b])=>{(m[a]=m[a]||[]).push(b);(m[b]=m[b]||[]).push(a);});return m;})();
+function cognateDailyLeft(daily,todayKey=taipeiDateKey()){
+  const used=daily&&daily.date===todayKey?Number(daily.count||0):0;
+  return Math.max(0,COGNATE_DAILY_LIMIT-used);
+}
+/* found → in the album; ready → can be collected (the daily quota decides how many today).
+   taught → one of the card's words already appeared in the daily words (shown as 「學過的字」). */
+function computeCognateStates(vocabAll,foundIds,daily,todayKey=taipeiDateKey()){
+  const low=w=>String(w||'').toLowerCase();
+  const vocabSet=new Set((vocabAll||[]).map(w=>low(w.word)));
+  const found=new Set(foundIds||[]);
+  const cards=COGNATES.map(c=>({...c,state:found.has(c.id)?'found':'ready',taught:c.triggers.some(t=>vocabSet.has(t))}));
+  const foundN=cards.filter(c=>c.state==='found').length,readyN=cards.length-foundN;
+  const leftToday=cognateDailyLeft(daily,todayKey);
+  return{cards,found:foundN,ready:readyN,total:cards.length,leftToday,canNow:Math.min(readyN,leftToday)};
+}
+function MarkedWord({m,color,size=22}){
+  const parts=[];let last=0;const re=/\[([^\]]+)\]/g;let x;
+  while((x=re.exec(m))){if(x.index>last)parts.push({t:m.slice(last,x.index)});parts.push({t:x[1],hi:true});last=re.lastIndex;}
+  if(last<m.length)parts.push({t:m.slice(last)});
+  return(<span style={{fontSize:size,fontWeight:900,color:'#1a1a2e',letterSpacing:0.5}}>{parts.map((p,i)=>p.hi?<span key={i} style={{color,textDecoration:'underline',textDecorationThickness:3,textUnderlineOffset:4}}>{p.t}</span>:<span key={i}>{p.t}</span>)}</span>);
+}
+function SwapChips({card,small}){
+  const rule=GRIMM_RULE_MAP[card.rule];
+  return(<span style={{display:'inline-flex',gap:4,flexWrap:'wrap',justifyContent:'center'}}>{card.swaps.map(sw=><span key={sw} style={{fontSize:small?10:12,fontWeight:900,color:'#fff',background:rule.color,borderRadius:999,padding:small?'1px 7px':'3px 10px',fontFamily:'monospace',whiteSpace:'nowrap'}}>{sw}</span>)}</span>);
+}
+function cognatePromptSide(card){return card.prompt==='hard'?'hard':'easy';}
+function CognateDetail({card,justFound}){
+  const rule=GRIMM_RULE_MAP[card.rule];
+  const box=(label,m,word,zh)=>(<div style={{flex:1,minWidth:0,background:`${rule.color}10`,border:`1.5px solid ${rule.color}33`,borderRadius:16,padding:'10px 8px',textAlign:'center'}}>
+    <div style={{fontSize:10,fontWeight:900,color:'#94a3b8',marginBottom:4}}>{label}</div>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:4,flexWrap:'wrap'}}><MarkedWord m={m} color={rule.color} size={word.length>8?18:22}/><SpeakButton text={word} color={rule.color} size={24} title={`播放 ${word}`}/></div>
+    <div style={{fontSize:12,fontWeight:800,color:'#475569',marginTop:3}}>{zh}</div>
+  </div>);
+  return(<div>
+    {justFound&&<div style={{textAlign:'center',fontSize:15,fontWeight:900,color:rule.color,marginBottom:10,animation:'pop .3s ease-out'}}>🎉 收集成功！{COGNATE_REWARD_FOOD>0?`🍖 +${COGNATE_REWARD_FOOD}`:''}</div>}
+    <div style={{display:'flex',alignItems:'stretch',gap:6}}>
+      {box('英文老家（簡單字）',card.em,card.easy,card.easyZh)}
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}}><span style={{fontSize:18,color:rule.color,fontWeight:900}}>⟷</span></div>
+      {box('拉丁／希臘來的（難字）',card.hm,card.hard,card.hardZh)}
+    </div>
+    <div style={{textAlign:'center',margin:'10px 0 6px'}}><SwapChips card={card}/></div>
+    <div style={{fontSize:13,fontWeight:800,color:'#334155',lineHeight:1.65,background:'#f8fafc',borderRadius:14,padding:'10px 12px'}}>{card.note}</div>
+    <div style={{fontSize:11,fontWeight:800,color:'#64748b',marginTop:8,lineHeight:1.55}}>🌱 字根：{card.root}</div>
+    {card.bonus&&<div style={{fontSize:11,fontWeight:800,color:'#64748b',marginTop:3,lineHeight:1.55}}>➕ 也是一家人：{card.bonus}</div>}
+  </div>);
+}
+function CognateModal({children,onClose}){
+  const host=document.getElementById('root');
+  const node=(<div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:140,padding:18}}>
+    <div onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:24,padding:'18px 16px 16px',width:'100%',maxWidth:360,maxHeight:'88%',overflowY:'auto',boxShadow:'0 18px 50px rgba(0,0,0,.3)',animation:'pop .25s ease-out',position:'relative'}}>
+      <button onClick={onClose} aria-label="關閉" style={{position:'absolute',top:10,right:10,width:30,height:30,borderRadius:15,border:'none',background:'#f1f5f9',color:'#64748b',fontSize:14,fontWeight:900,cursor:'pointer'}}>✕</button>
+      {children}
+    </div>
+  </div>);
+  return host?ReactDOM.createPortal(node,host):node;
+}
+function CognateChallenge({card,onSolved,onClose}){
+  const rule=GRIMM_RULE_MAP[card.rule];
+  const side=cognatePromptSide(card);
+  const promptWord=side==='easy'?card.easy:card.hard,promptZh=side==='easy'?card.easyZh:card.hardZh;
+  const answerKey=side==='easy'?'hard':'easy';
+  const [options]=useState(()=>{
+    const stop=new Set('的子了一個人邊那很有是在上下大小，、；（）'.split(''));
+    const keyChars=new Set([...String(promptZh)].filter(ch=>/[\u4e00-\u9fff]/.test(ch)&&!stop.has(ch)));
+    const avoid=new Set(COGNATE_AVOID[card.id]||[]);
+    const others=shuffle(COGNATES.filter(c=>c.id!==card.id&&c.rule!==card.rule&&!avoid.has(c.id)&&![...String(c[answerKey+'Zh'])].some(ch=>keyChars.has(ch)))).slice(0,2);
+    return shuffle([card,...others].map(c=>({id:c.id,word:c[answerKey],zh:c[answerKey+'Zh']})));
+  });
+  const [wrong,setWrong]=useState([]);
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState('');
+  const pick=async(o)=>{
+    if(busy||wrong.includes(o.id))return;
+    if(o.id!==card.id){setWrong(w=>[...w,o.id]);return;}
+    setBusy(true);setErr('');
+    try{speakText(`${card.easy}, ${card.hard}`);await onSolved();}
+    catch(e){const m={'firebase-not-ready':'還沒連上雲端，等一下再試一次','daily-limit':`今天的 ${COGNATE_DAILY_LIMIT} 張已經收集完了，明天再來！`};setErr(m[e.message]||`收集失敗：${e.message}`);setBusy(false);}
+  };
+  return(<CognateModal onClose={onClose}>
+    <div style={{textAlign:'center',fontSize:12,fontWeight:900,color:rule.color,marginBottom:6}}>🔑 親戚挑戰</div>
+    <div style={{textAlign:'center',display:'flex',alignItems:'center',justifyContent:'center',gap:6}}><span style={{fontSize:28,fontWeight:900,color:'#1a1a2e'}}>{promptWord}</span><SpeakButton text={promptWord} color={rule.color} size={28}/></div>
+    <div style={{textAlign:'center',fontSize:13,fontWeight:800,color:'#64748b',marginBottom:12}}>{promptZh}</div>
+    <div style={{fontSize:14,fontWeight:900,color:'#1a1a2e',textAlign:'center',marginBottom:10}}>哪一個是 <span style={{color:rule.color}}>{promptWord}</span> 的親戚？</div>
+    <div style={{display:'flex',flexDirection:'column',gap:8}}>
+      {options.map(o=>{const bad=wrong.includes(o.id);return(<button key={o.id} onClick={()=>pick(o)} disabled={bad||busy} style={{padding:'11px 14px',borderRadius:16,border:`2px solid ${bad?'#fecdd3':'#eef2f7'}`,background:bad?'#fff1f2':'#fff',display:'flex',alignItems:'center',gap:10,cursor:bad?'default':'pointer',fontFamily:'inherit',opacity:bad?0.55:1,animation:bad?'shake .35s ease-in-out':'none'}}>
+        <span style={{fontSize:18,fontWeight:900,color:'#1a1a2e',flex:1,textAlign:'left'}}>{o.word}</span>
+        <span style={{fontSize:12,fontWeight:800,color:'#64748b'}}>{o.zh}</span>
+        {bad&&<span style={{fontSize:14}}>✗</span>}
+      </button>);})}
+    </div>
+    <div style={{marginTop:10,fontSize:11,fontWeight:800,color:wrong.length?'#f43f5e':'#94a3b8',textAlign:'center',lineHeight:1.55}}>{wrong.length?`再想想！哪個字的意思跟「${promptZh}」有關？子音換一換，像不像 ${promptWord}？`:'提示：意思有關係，子音照換音表換一換，就會長得很像'}</div>
+    {err&&<div style={{marginTop:8,fontSize:12,fontWeight:800,color:'#b45309',textAlign:'center'}}>{err}</div>}
+  </CognateModal>);
+}
+function CognateScreen({info,onNav,pc,refreshFb}){
+  const [showIntro,setShowIntro]=useState(()=>info.found===0);
+  const [detail,setDetail]=useState(null);   // {card, justFound, already}
+  const [challenge,setChallenge]=useState(null);
+  const [toast,setToast]=useState('');
+  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2400);return()=>clearTimeout(t);},[toast]);
+  const ready=info.cards.filter(c=>c.state==='ready'),found=info.cards.filter(c=>c.state==='found');
+  const solve=async(card)=>{
+    if(!window.FB?.ops?.unlockCognate||!window.FB?.uid)throw new Error('firebase-not-ready');
+    const r=await window.FB.ops.unlockCognate(window.FB.uid,card.id);
+    await refreshFb?.();
+    setChallenge(null);setDetail({card,justFound:!r?.already,already:!!r?.already});
+  };
+  const open=(c)=>{if(info.leftToday<=0){setToast(`今天的 ${COGNATE_DAILY_LIMIT} 張已經收集完了，明天再來！`);return;}setChallenge(c);};
+  const sectionTitle=(t)=><div style={{fontSize:13,fontWeight:900,color:'#475569',margin:'14px 2px 8px'}}>{t}</div>;
+  const foundRow=(c)=>{
+    const rule=GRIMM_RULE_MAP[c.rule];
+    return(<button key={c.id} onClick={()=>setDetail({card:c,justFound:false})} style={{width:'100%',display:'flex',alignItems:'center',gap:8,padding:'10px 12px',marginBottom:8,borderRadius:16,border:`1.5px solid ${rule.color}40`,background:'#fff',boxShadow:'0 2px 8px rgba(0,0,0,.04)',cursor:'pointer',fontFamily:'inherit',textAlign:'left'}}>
+      <div style={{flex:1,minWidth:0}}><MarkedWord m={c.em} color={rule.color} size={17}/><div style={{fontSize:10,fontWeight:800,color:'#94a3b8'}}>{c.easyZh}</div></div>
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,flexShrink:0}}><span style={{color:rule.color,fontWeight:900}}>⟷</span><SwapChips card={c} small/></div>
+      <div style={{flex:1,minWidth:0,textAlign:'right'}}><MarkedWord m={c.hm} color={rule.color} size={17}/><div style={{fontSize:10,fontWeight:800,color:'#94a3b8'}}>{c.hardZh}</div></div>
+    </button>);
+  };
+  const readyRow=(c)=>{
+    const rule=GRIMM_RULE_MAP[c.rule],can=info.leftToday>0;
+    const side=cognatePromptSide(c);const shown=side==='easy'?c.easy:c.hard,shownZh=side==='easy'?c.easyZh:c.hardZh;
+    return(<button key={c.id} onClick={()=>open(c)} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'11px 12px',marginBottom:8,borderRadius:16,border:`2px solid ${can?rule.color:'#e2e8f0'}`,background:can?`linear-gradient(135deg,#fff,${rule.color}14)`:'#fff',boxShadow:can?`0 4px 14px ${rule.color}30`:'none',cursor:'pointer',fontFamily:'inherit',textAlign:'left'}}>
+      <span style={{fontSize:22,filter:can?'none':'grayscale(1)',opacity:can?1:0.5}}>✨</span>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:17,fontWeight:900,color:'#1a1a2e'}}>{shown} <span style={{fontSize:11,color:'#94a3b8'}}>{shownZh}</span>{c.taught&&<span style={{marginLeft:6,fontSize:9,fontWeight:900,color:'#16a34a',background:'#dcfce7',borderRadius:999,padding:'1px 6px',verticalAlign:'middle'}}>學過的字</span>}</div>
+        <div style={{fontSize:11,fontWeight:800,color:can?rule.color:'#94a3b8'}}>它有一個親戚在等你找！</div>
+      </div>
+      <span style={{fontSize:12,fontWeight:900,color:can?'#fff':'#94a3b8',background:can?rule.color:'#f1f5f9',borderRadius:999,padding:'6px 11px',whiteSpace:'nowrap'}}>{can?'解鎖':'明天再來'}</span>
+    </button>);
+  };
+  return(<div className="screen" style={{background:'linear-gradient(170deg,#fffaf0 0%,#f5f3ff 100%)',position:'relative'}}>
+    <div style={{padding:'46px 18px 10px',background:'#fff',boxShadow:'0 2px 12px rgba(0,0,0,.05)',flexShrink:0,zIndex:5}}>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <div style={{fontSize:30}}>🔑</div>
+        <div style={{flex:1,minWidth:0}}><div style={{fontSize:19,fontWeight:900,color:'#1a1a2e'}}>親戚圖鑑</div><div style={{fontSize:11,fontWeight:800,color:'#94a3b8'}}>簡單字換個音，就變成難字的親戚</div></div>
+        <button onClick={()=>setShowIntro(v=>!v)} style={{border:'none',background:'#f5f3ff',color:'#7c3aed',borderRadius:12,padding:'7px 10px',fontSize:11,fontWeight:900,cursor:'pointer',fontFamily:'inherit'}}>{showIntro?'收起說明':'換音表'}</button>
+      </div>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginTop:10}}>
+        <div style={{flex:1,height:9,background:'#eef2f7',borderRadius:999,overflow:'hidden'}}><div style={{height:'100%',width:`${info.found/info.total*100}%`,background:'linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6)',borderRadius:999,transition:'width .4s'}}/></div>
+        <span style={{fontSize:12,fontWeight:900,color:'#7c3aed',whiteSpace:'nowrap'}}>已收集 {info.found}/{info.total}</span>
+      </div>
+      {info.ready>0&&<div style={{marginTop:6,fontSize:11,fontWeight:900,color:info.leftToday>0?'#f43f5e':'#94a3b8'}}>{info.leftToday>0?`✨ 今天還可以解鎖 ${info.leftToday} 張（每天 ${COGNATE_DAILY_LIMIT} 張，解鎖一張送 🍖×${COGNATE_REWARD_FOOD}）`:`今天的 ${COGNATE_DAILY_LIMIT} 張收集完了，明天再來！`}</div>}
+    </div>
+    <div className="scroll-body" style={{padding:'10px 16px 16px'}}>
+      {showIntro&&<div style={{background:'#fff',borderRadius:20,padding:'14px 14px 12px',boxShadow:'0 3px 14px rgba(0,0,0,.06)',marginBottom:6}}>
+        <div style={{fontSize:14,fontWeight:900,color:'#1a1a2e',marginBottom:6}}>🧙 什麼是格林法則？</div>
+        <div style={{fontSize:12,fontWeight:700,color:'#475569',lineHeight:1.7}}>英文的簡單字（foot、tooth）是英文自己老家的字；很多難字（pedal、dentist）是從拉丁文、希臘文借來的。它們原本是同一個字，只是英文的祖先很久很久以前，把子音整批換了一套念法。記住怎麼換，就能用會的簡單字猜出難字！</div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,marginTop:10}}>
+          {GRIMM_RULES.map(r=><div key={r.key} style={{background:`${r.color}12`,borderRadius:12,padding:'6px 8px'}}>
+            <div style={{fontSize:13,fontWeight:900,color:r.color,fontFamily:'monospace'}}>{r.from} → {r.to}{r.surprise?' ✨':''}</div>
+            <div style={{fontSize:10,fontWeight:800,color:'#64748b'}}>{r.ex[0]} → {r.ex[1]}</div>
+          </div>)}
+        </div>
+        <div style={{fontSize:10,fontWeight:800,color:'#94a3b8',marginTop:8,lineHeight:1.55}}>左邊是拉丁／希臘文裡的音，右邊是英文換成的音。✨ 是比較少見的驚奇換法。格林就是寫《格林童話》的哥哥 Jacob Grimm，他其實是研究語言的學者！</div>
+      </div>}
+      {info.leftToday>0?<>
+        {ready.length>0&&sectionTitle(`✨ 等你收集（${ready.length}）`)}
+        {ready.map(readyRow)}
+        {found.length>0&&sectionTitle(`📖 已收集（${found.length}）`)}
+        {found.map(foundRow)}
+      </>:<>
+        {found.length>0&&sectionTitle(`📖 已收集（${found.length}）`)}
+        {found.map(foundRow)}
+        {ready.length>0&&sectionTitle(`⏳ 明天再來收集（${ready.length}）`)}
+        {ready.map(readyRow)}
+      </>}
+      {ready.length===0&&<div style={{textAlign:'center',fontSize:14,fontWeight:900,color:'#7c3aed',padding:'18px 0'}}>🎉 全部 {info.total} 張都收集完了！</div>}
+    </div>
+    {toast&&<div style={{position:'absolute',left:'50%',bottom:92,transform:'translateX(-50%)',background:'#1f2937',color:'#fff',fontSize:12,fontWeight:800,padding:'9px 14px',borderRadius:999,whiteSpace:'nowrap',zIndex:30,boxShadow:'0 6px 18px rgba(0,0,0,.25)'}}>{toast}</div>}
+    <BottomNav screen="cognate" onNav={onNav} pc={pc}/>
+    {challenge&&<CognateChallenge card={challenge} onSolved={()=>solve(challenge)} onClose={()=>setChallenge(null)}/>}
+    {detail&&<CognateModal onClose={()=>setDetail(null)}>{detail.justFound&&<Confetti active/>}<div style={{textAlign:'center',fontSize:12,fontWeight:900,color:GRIMM_RULE_MAP[detail.card.rule].color,marginBottom:8}}>🔑 親戚卡</div>{detail.already&&<div style={{textAlign:'center',fontSize:12,fontWeight:800,color:'#64748b',marginBottom:8}}>這張之前就收集過了</div>}<CognateDetail card={detail.card} justFound={detail.justFound}/></CognateModal>}
+  </div>);
+}
+
 /* ══ APP ═════════════════════════════════════════════════ */
 function App(){
   const [profile,setProfile]=useState(()=>loadProfile());
@@ -2293,6 +2532,10 @@ function App(){
     };
   },[vocabAll,difficultyOrder,today,displayStats.level]);
 
+  const cognateFound=fb?.profile?.cognates,cognateDaily=fb?.profile?.cognateDaily;
+  const cognateInfo=useMemo(()=>computeCognateStates(vocabAll||[],Array.isArray(cognateFound)?cognateFound:[],cognateDaily,today),[vocabAll,cognateFound,cognateDaily,today]);
+  const navBadges=useMemo(()=>({cognate:cognateInfo.canNow}),[cognateInfo.canNow]);
+
   const goScreen=(s)=>{
     if(s==='quiz'&&screen!=='quiz'){setResult(null);setQuizAnswered(0);}
     if(s==='map'){setResult(null);setQuizAnswered(0);}
@@ -2378,9 +2621,9 @@ function App(){
     <OnboardingScreen onDone={p=>{setProfile(p);setScreen('home');}} pc={pc}/>
   </div>);
 
-  return(<div style={{width:'100%',height:'100%',position:'relative'}}>
+  return(<NavBadgeContext.Provider value={navBadges}><div style={{width:'100%',height:'100%',position:'relative'}}>
     <LineWebViewBanner/>
-    {screen==='home'&&<HomeScreen charSrc={charSrc} charName={charName} studentName={studentName} stats={displayStats} todaySet={todaySet} dateLabel={dateLabel} onNav={nav} onSelectChar={()=>setScreen('charselect')} pc={pc} fb={fb} refreshFb={refreshFb}/>}
+    {screen==='home'&&<HomeScreen cognateInfo={cognateInfo} charSrc={charSrc} charName={charName} studentName={studentName} stats={displayStats} todaySet={todaySet} dateLabel={dateLabel} onNav={nav} onSelectChar={()=>setScreen('charselect')} pc={pc} fb={fb} refreshFb={refreshFb}/>}
     {screen==='charselect'&&<CharSelectScreen current={charIdx} fb={fb} refreshFb={refreshFb} onSelect={async petId=>{
       if(window.FB&&petId){
         try{await window.FB.ops.claimPet(window.FB.uid,petId);await refreshFb();}
@@ -2400,8 +2643,9 @@ function App(){
     {screen==='result'&&result&&<ResultScreen {...result} charSrc={charSrc} charName={charName} onRetry={()=>setScreen('map')} onHome={()=>setScreen('home')} pc={pc}/>}
     {screen==='rank'&&<RankScreen uid={fb?.uid} studentName={studentName} charIdx={charIdx} stats={displayStats} onNav={nav} pc={pc} cloudEntries={cloudEntries} cloudStreakEntries={cloudStreakEntries} cloudStatus={cloudStatus} onRefresh={refreshLeaderboard}/>}
     {pendingNav&&<ConfirmExitQuizModal onYes={confirmExitQuiz} onNo={()=>setPendingNav(null)}/>}
+    {screen==='cognate'&&<CognateScreen info={cognateInfo} onNav={nav} pc={pc} refreshFb={refreshFb}/>}
     {levelUpInfo&&<LevelUpModal level={levelUpInfo.level} unlocked={levelUpInfo.unlocked||[]} pc={pc} onClose={handleCloseLevelUp}/>}
-  </div>);
+  </div></NavBadgeContext.Provider>);
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
@@ -2943,6 +3187,27 @@ async function markWordUnknown(uid, word) {
   return await updateDoc(doc(db, 'users', uid), { knownWords: arrayRemove(word), updatedAt: Date.now() });
 }
 
+const COGNATE_REWARD_FOOD_MODULE = 1;
+const COGNATE_DAILY_LIMIT_MODULE = 3;
+async function unlockCognate(uid, cardId) {
+  const id = String(cardId || '').trim();
+  if (!uid || !/^[a-z0-9_-]{1,40}$/i.test(id)) throw new Error('bad-card');
+  return await runTransaction(db, async (tx) => {
+    const userRef = doc(db, 'users', uid);
+    const snap = await tx.get(userRef);
+    if (!snap.exists()) throw new Error('no-user');
+    const user = snap.data();
+    const have = Array.isArray(user.cognates) ? user.cognates : [];
+    if (have.includes(id)) return { already: true, total: have.length, foodCount: user.foodCount || 0 };
+    const today = taipeiDateKeyModule();
+    const used = user.cognateDaily && user.cognateDaily.date === today ? Number(user.cognateDaily.count || 0) : 0;
+    if (used >= COGNATE_DAILY_LIMIT_MODULE) throw new Error('daily-limit');
+    const foodCount = (user.foodCount || 0) + COGNATE_REWARD_FOOD_MODULE;
+    tx.update(userRef, { cognates: [...have, id], cognateDaily: { date: today, count: used + 1 }, foodCount, updatedAt: Date.now() });
+    return { already: false, total: have.length + 1, foodCount, leftToday: COGNATE_DAILY_LIMIT_MODULE - used - 1 };
+  });
+}
+
 async function listMapStages(maxRows = null) {
   const snap = await getDocs(collection(db, 'mapStages'));
   const cap = Number(maxRows || 0);
@@ -3145,7 +3410,7 @@ onAuthStateChanged(auth, async (user) => {
       app, auth, db, authUid: user.uid, uid: initialPlayerId, playerId: initialPlayerId, profile: finalProfile,
       config: { HP_DECAY_MS, SEED_PETS },
       helpers: { calcCurrentHp, normalizePlayerName, playerIdFromName },
-      ops: { loadPet, refreshProfile, updateUserName, switchPlayerByName, mergePetsByOwnerName, listPets, claimPet, releasePet, renameMyPet, setPetVoiceGender, feedMyPet, answerCorrect, answerWrong, ackLevelUp, markWordKnown, markWordUnknown, listMapStages, clearMapStage, getLeaderboardEntry, listLeaderboard, upsertLeaderboardScore, ensureUserProfile, seedPets },
+      ops: { loadPet, refreshProfile, updateUserName, switchPlayerByName, mergePetsByOwnerName, listPets, claimPet, releasePet, renameMyPet, setPetVoiceGender, feedMyPet, answerCorrect, answerWrong, ackLevelUp, markWordKnown, markWordUnknown, unlockCognate, listMapStages, clearMapStage, getLeaderboardEntry, listLeaderboard, upsertLeaderboardScore, ensureUserProfile, seedPets },
       modular: { doc, getDoc, setDoc, updateDoc, getDocs, collection, runTransaction, query, orderBy, limit },
     };
     window.dispatchEvent(new Event('fbready'));
