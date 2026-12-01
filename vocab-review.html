@@ -37,13 +37,17 @@ body{display:flex;justify-content:center;align-items:center;overscroll-behavior:
 .screen{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;}
 .scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .scroll-body::-webkit-scrollbar{display:none;}
+@keyframes mapPulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@keyframes petHop{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+.map-node{transition:transform .08s ease-out;}
+.map-node:active:not(:disabled){transform:translateY(3px);}
 .spinner{width:28px;height:28px;border:3px solid #eee;border-top-color:#61c2ff;border-radius:50%;animation:spin 0.8s linear infinite;}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel" data-presets="env,react">
-const {useState,useEffect,useRef,useMemo,useCallback}=React;
+const {useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback}=React;
 
 /* ══ Characters ══════════════════════════════════════════ */
 const CHARACTERS=[
@@ -119,6 +123,7 @@ function normalizeVocab(raw){
       en:raw.example||'',
       zh2:raw.translation||'',
       date:raw.firstSeen||'',
+      pos:Array.isArray(raw.pos)?raw.pos:(raw.pos?[raw.pos]:[]),
     };
   }
   return{
@@ -223,9 +228,23 @@ async function cloudUpsertScore(uid,name,avatarId,score,total=20){
 
 /* ══ Utils ═══════════════════════════════════════════════ */
 function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function meaningParts(m){return String(m||'').split(/[；;、，,／/（）()\s]+/).map(x=>x.replace(/(的|地)$/,'').trim()).filter(Boolean);}
+function meaningsClash(a,b){
+  const ta=String(a?.zh||'').trim(),tb=String(b?.zh||'').trim();
+  if(!ta||!tb)return false;
+  if(ta===tb)return true;
+  const A=meaningParts(ta),B=meaningParts(tb);
+  return A.some(x=>B.some(y=>x===y||(x.length>=2&&y.length>=2&&(x.includes(y)||y.includes(x)))));
+}
 function getOptions(correct,pool){
-  const others=shuffle(pool.filter(v=>v.word!==correct.word)).slice(0,3);
-  return shuffle([correct,...others]);
+  const picked=[];
+  for(const v of shuffle(pool)){
+    if(picked.length>=3)break;
+    if(!v||v.word===correct.word)continue;
+    if(meaningsClash(v,correct)||picked.some(p=>meaningsClash(p,v)))continue;
+    picked.push(v);
+  }
+  return shuffle([correct,...picked]);
 }
 function formatDate(dateKey){
   if(!dateKey)return'';
@@ -264,23 +283,72 @@ const IRREGULAR={
   build:{thirds:'builds',past:'built',ing:'building'},lend:{thirds:'lends',past:'lent',ing:'lending'},
   find:{thirds:'finds',past:'found',ing:'finding'},feed:{thirds:'feeds',past:'fed',ing:'feeding'},
   pay:{thirds:'pays',past:'paid',ing:'paying'},is:{thirds:'is',past:'was',ing:'being'},
+  spend:{thirds:'spends',past:'spent',ing:'spending'},draw:{thirds:'draws',past:'drew',ing:'drawing'},
+  throw:{thirds:'throws',past:'threw',ing:'throwing'},grow:{thirds:'grows',past:'grew',ing:'growing'},
+  blow:{thirds:'blows',past:'blew',ing:'blowing'},sell:{thirds:'sells',past:'sold',ing:'selling'},
+  wake:{thirds:'wakes',past:'woke',ing:'waking'},dig:{thirds:'digs',past:'dug',ing:'digging'},
+  rise:{thirds:'rises',past:'rose',ing:'rising'},hurt:{thirds:'hurts',past:'hurt',ing:'hurting'},
+  lay:{thirds:'lays',past:'laid',ing:'laying'},lead:{thirds:'leads',past:'led',ing:'leading'},
+  cost:{thirds:'costs',past:'cost',ing:'costing'},shoot:{thirds:'shoots',past:'shot',ing:'shooting'},
+  hit:{thirds:'hits',past:'hit',ing:'hitting'},drive:{thirds:'drives',past:'drove',ing:'driving'},
+  fight:{thirds:'fights',past:'fought',ing:'fighting'},become:{thirds:'becomes',past:'became',ing:'becoming'},
+  freeze:{thirds:'freezes',past:'froze',ing:'freezing'},shine:{thirds:'shines',past:'shone',ing:'shining'},
+  choose:{thirds:'chooses',past:'chose',ing:'choosing'},mean:{thirds:'means',past:'meant',ing:'meaning'},
+  hide:{thirds:'hides',past:'hid',ing:'hiding'},bite:{thirds:'bites',past:'bit',ing:'biting'},
+  ring:{thirds:'rings',past:'rang',ing:'ringing'},steal:{thirds:'steals',past:'stole',ing:'stealing'},
+  shake:{thirds:'shakes',past:'shook',ing:'shaking'},forgive:{thirds:'forgives',past:'forgave',ing:'forgiving'},
+  hang:{thirds:'hangs',past:'hung',ing:'hanging'},light:{thirds:'lights',past:'lit',ing:'lighting'},
+  quit:{thirds:'quits',past:'quit',ing:'quitting'},set:{thirds:'sets',past:'set',ing:'setting'},
+  shut:{thirds:'shuts',past:'shut',ing:'shutting'},spread:{thirds:'spreads',past:'spread',ing:'spreading'},
+  bend:{thirds:'bends',past:'bent',ing:'bending'},sweep:{thirds:'sweeps',past:'swept',ing:'sweeping'},
+  tear:{thirds:'tears',past:'tore',ing:'tearing'},stick:{thirds:'sticks',past:'stuck',ing:'sticking'},
+  swing:{thirds:'swings',past:'swung',ing:'swinging'},slide:{thirds:'slides',past:'slid',ing:'sliding'},
+  sink:{thirds:'sinks',past:'sank',ing:'sinking'},seek:{thirds:'seeks',past:'sought',ing:'seeking'},
+  beat:{thirds:'beats',past:'beat',ing:'beating'},bet:{thirds:'bets',past:'bet',ing:'betting'},
+  deal:{thirds:'deals',past:'dealt',ing:'dealing'},bleed:{thirds:'bleeds',past:'bled',ing:'bleeding'},
+  creep:{thirds:'creeps',past:'crept',ing:'creeping'},weep:{thirds:'weeps',past:'wept',ing:'weeping'},
+  kneel:{thirds:'kneels',past:'knelt',ing:'kneeling'},flee:{thirds:'flees',past:'fled',ing:'fleeing'},
+  spin:{thirds:'spins',past:'spun',ing:'spinning'},strike:{thirds:'strikes',past:'struck',ing:'striking'},
+  swear:{thirds:'swears',past:'swore',ing:'swearing'},bear:{thirds:'bears',past:'bore',ing:'bearing'},
+  shrink:{thirds:'shrinks',past:'shrank',ing:'shrinking'},spring:{thirds:'springs',past:'sprang',ing:'springing'},
+  sting:{thirds:'stings',past:'stung',ing:'stinging'},wind:{thirds:'winds',past:'wound',ing:'winding'},
+  arise:{thirds:'arises',past:'arose',ing:'arising'},forbid:{thirds:'forbids',past:'forbade',ing:'forbidding'},
+  upset:{thirds:'upsets',past:'upset',ing:'upsetting'},overcome:{thirds:'overcomes',past:'overcame',ing:'overcoming'},
+  withdraw:{thirds:'withdraws',past:'withdrew',ing:'withdrawing'},split:{thirds:'splits',past:'split',ing:'splitting'},
   are:{thirds:'is',past:'were',ing:'being'},be:{thirds:'is',past:'was',ing:'being'},
 };
-function toPast(v){v=v.toLowerCase();if(IRREGULAR[v])return IRREGULAR[v].past;if(/[^aeiou]e$/.test(v))return v+'d';if(/e$/.test(v))return v+'d';if(/[^aeiou]y$/.test(v))return v.slice(0,-1)+'ied';if(/[^aeiou][aeiou][^aeiouwxy]$/.test(v)&&v.length<=5)return v+v.slice(-1)+'ed';return v+'ed';}
-function toIng(v){v=v.toLowerCase();if(IRREGULAR[v])return IRREGULAR[v].ing;if(/ie$/.test(v))return v.slice(0,-2)+'ying';if(/[^aeiou]e$/.test(v))return v.slice(0,-1)+'ing';if(/[^aeiou][aeiou][^aeiouwxy]$/.test(v)&&v.length<=5)return v+v.slice(-1)+'ing';return v+'ing';}
+// Words whose stress falls on the last syllable double the final consonant (prefer→preferred).
+const STRESS_FINAL=new Set(['begin','forget','prefer','control','admit','permit','commit','regret','refer','occur','transfer','equip','forbid','omit','submit','emit','compel','expel','propel','rebel','patrol','deter','confer','infer','defer','incur','recur','upset','outwit','acquit','abhor','allot','enroll','excel','unwrap','unzip']);
+function syllableGroups(v){return (String(v).toLowerCase().replace(/^y/,'').replace(/qu/g,'q').match(/[aeiouy]+/g)||[]).length;}
+function doublesFinal(v){
+  if(/([b-df-hj-np-tv-z])\1$/.test(v))return false;   // already doubled (enroll, spell)
+  if(STRESS_FINAL.has(v))return true;
+  if(!/[^aeiou][aeiou][^aeiouwxy]$/.test(v.replace(/qu/g,'q')))return false;
+  return syllableGroups(v)===1;
+}
+function toPast(v){v=v.toLowerCase();if(IRREGULAR[v])return IRREGULAR[v].past;if(/e$/.test(v))return v+'d';if(/[^aeiou]y$/.test(v))return v.slice(0,-1)+'ied';if(doublesFinal(v))return v+v.slice(-1)+'ed';return v+'ed';}
+function toIng(v){v=v.toLowerCase();if(IRREGULAR[v])return IRREGULAR[v].ing;if(/ie$/.test(v))return v.slice(0,-2)+'ying';if(/e$/.test(v)&&!/(ee|oe|ye)$/.test(v)&&v!=='be')return v.slice(0,-1)+'ing';if(doublesFinal(v))return v+v.slice(-1)+'ing';return v+'ing';}
 function toThirdS(v){v=v.toLowerCase();if(IRREGULAR[v])return IRREGULAR[v].thirds;if(/(s|x|z|o)$/.test(v))return v+'es';if(/(ch|sh)$/.test(v))return v+'es';if(/[^aeiou]y$/.test(v))return v.slice(0,-1)+'ies';return v+'s';}
 
-/* Word looks like a verb if ANY conjugated form appears right after a PRONOUN subject. */
+/* Word looks like a verb if a conjugated form follows a subject (pronoun, name, "The dog"…) or a helper word. */
+const VERB_SUBJECT_RE="(?:^|[.!?,;]\\s+|\\b(?:and|then|but|so)\\s+)(?:I|We|They|You|He|She|It|(?!(?:The|My|Our|Your|His|Her|Their|This|That|These|Those|A|An)\\b)[A-Z][a-z]+|(?:The|My|Our|Your|His|Her|Their|This|That)\\s+[a-z]+)\\s+(?:(?:always|usually|often|sometimes|never|also|really|just|still|finally|quickly|carefully|slowly|gently|seldom|even|soon|already|suddenly)\\s+)?";
+const VERB_HELPER_BASE_RE="\\b(?:to|can|could|will|would|should|must|may|might|do|does|did|don['’]t|doesn['’]t|didn['’]t|let['’]s|please)\\s+(?:not\\s+)?";
+const VERB_BE_RE="(?:\\b(?:am|is|are|was|were|be|been)|['’](?:m|s|re))\\s+(?:not\\s+)?";
 function looksLikeVerb(word,example){
   if(!word||!example)return false;
   const base=word.toLowerCase();
+  if(!/^[a-z]+$/.test(base))return false;
+  const esc=f=>f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const forms=[...new Set([base,toThirdS(base),toPast(base),toIng(base)])];
-  for(const f of forms){
-    const safe=f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    // Only safe: subject is a pronoun (I/We/They/You/He/She/It) directly followed by the verb form.
-    if(new RegExp('(?:^|[.!?,]\\s+)(?:I|We|They|You|He|She|It)\\s+'+safe+'\\b').test(example))return true;
-  }
+  for(const f of forms){if(new RegExp(VERB_SUBJECT_RE+esc(f)+'\\b').test(example))return true;}
+  if(new RegExp(VERB_HELPER_BASE_RE+esc(base)+'\\b','i').test(example))return true;
+  if(new RegExp(VERB_BE_RE+esc(toIng(base))+'\\b','i').test(example))return true;
   return false;
+}
+function isVerbVocab(w){
+  const pos=Array.isArray(w?.pos)?w.pos:[];
+  if(pos.length&&!pos.includes('v'))return false;   // adverbs like never/always are not verbs
+  return looksLikeVerb(w?.word,w?.en);
 }
 
 /* Find which form of the verb appears in the example. Returns {form, index, length} or null. */
@@ -294,13 +362,39 @@ function findVerbForm(base,example){
   return null;
 }
 
-/* Split a sentence around the target word, case-insensitive, word-boundary preferred. */
-function splitAroundWord(sentence,word){
-  const safe=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* Split a sentence around the target word: whole word first, then the word at the start of an inflected form
+   (enter|ed, plan|s). Never matches inside another word (pen ≠ o-pen). */
+function splitAroundWord(sentence,word,pos){
+  const w=String(word||''),esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),safe=esc(w);
+  if(!safe)return null;
   let m=sentence.match(new RegExp('\\b'+safe+'\\b','i'));
-  if(!m)m=sentence.match(new RegExp(safe,'i'));
+  if(!m&&w.length>=3&&/^[a-z]+$/i.test(w)){
+    const P=Array.isArray(pos)?pos:[];
+    const verbish=!P.length||P.includes('v'),nounish=!P.length||P.includes('n');
+    const last=esc(w.slice(-1)),sufs=[];
+    if(nounish||verbish)sufs.push('s','es');
+    if(verbish){sufs.push('ed','ing',last+'ed',last+'ing');if(/e$/i.test(w)&&w.length>=4)sufs.push('d');}
+    if(sufs.length)m=sentence.match(new RegExp('\\b'+safe+'(?=(?:'+sufs.join('|')+')\\b)','i'));
+  }
   if(!m)return null;
   return{before:sentence.slice(0,m.index),match:m[0],after:sentence.slice(m.index+m[0].length)};
+}
+const IRREGULAR_NOUNS={tooth:'teeth',foot:'feet',child:'children',man:'men',woman:'women',mouse:'mice',goose:'geese',person:'people',knife:'knives',leaf:'leaves',wife:'wives',life:'lives',half:'halves',wolf:'wolves',shelf:'shelves'};
+/* Locate the word (or one of its inflected forms) in a sentence for highlighting. */
+function findWordInSentence(sentence,word){
+  const s=String(sentence||''),b=String(word||'').toLowerCase();
+  if(!s||!b)return null;
+  const forms=new Set([b]);
+  if(/^[a-z]+$/.test(b)){
+    [toThirdS(b),toPast(b),toIng(b),b+'s',b+'es',b+'er',b+'est'].forEach(f=>forms.add(f));
+    if(/[^aeiou]y$/.test(b))forms.add(b.slice(0,-1)+'ies');
+    if(IRREGULAR_NOUNS[b])forms.add(IRREGULAR_NOUNS[b]);
+  }
+  for(const f of [b,...[...forms].filter(f=>f!==b).sort((x,y)=>y.length-x.length)]){
+    const m=s.match(new RegExp('\\b'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i'));
+    if(m)return{index:m.index,length:m[0].length};
+  }
+  return null;
 }
 
 function buildLetterTokens(word){
@@ -311,7 +405,7 @@ function buildLetterTokens(word){
 /* Build a cloze spelling question. Returns {type,correct,letterTokens,tokens,before,after,zh2} or null. */
 function buildClozeQuestion(w){
   if(!w.en||!w.word)return null;
-  const parts=splitAroundWord(w.en,w.word);
+  const parts=splitAroundWord(w.en,w.word,w.pos);
   if(!parts)return null;
   const letterTokens=buildLetterTokens(w.word);
   if(letterTokens.length<2)return null;
@@ -320,6 +414,31 @@ function buildClozeQuestion(w){
   return{type:'cloze',correct:w.word,letterTokens,tokens,before:parts.before,after:parts.after,zh2:w.zh2||'',zh:w.zh||''};
 }
 
+// Time words that make the tense question fair (without them "did" and "does" can both be right).
+const PAST_CUE_RE=/\b(yesterday|ago|last\s+(night|week|weekend|month|year|summer|winter|spring|fall|time|sunday|monday|tuesday|wednesday|thursday|friday|saturday)|this\s+morning|in\s+(19|20)\d\d|just\s+now)\b/i;
+const PRESENT_CUE_RE=/\b(every|always|usually|often|sometimes|never|seldom|each|now|these\s+days|on\s+(sundays|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|weekends))\b/i;
+const PROGRESSIVE_CUE_RE=/\b(now|right\s+now|at\s+the\s+moment|look|listen)\b/i;
+const NOT_OBJECT_RE=/^\s*(?:[.,!?;:]|$|by\b|in\b|on\b|at\b|to\b|from\b|with\b|for\b|into\b|of\b|off\b|out\b|up\b|down\b|over\b|under\b|after\b|before\b|around\b|again\b|too\b|very\b|so\b|now\b|today\b|\w+ly\b)/i;
+const HELPER_BEFORE_RE=/\b(to|can|could|will|would|should|must|may|might|do|does|did|don['’]t|doesn['’]t|didn['’]t|let['’]s|please)\s*(not)?\s*$/i;
+const BE_BEFORE_RE=/\b(am|is|are|was|were|be|been)\s*(not)?\s*$|['’](m|s|re)\s*$/i;
+/* Decide whether the blank has exactly one right answer, and explain why. Returns hint text or null (= ambiguous). */
+function tenseHintFor(before,correct,after,base){
+  const pre=String(before||'');
+  const sentence=`${before}${correct}${after}`;
+  const hasPast=PAST_CUE_RE.test(sentence),hasPresent=PRESENT_CUE_RE.test(sentence);
+  if(HELPER_BEFORE_RE.test(pre))return correct===base?'前面有 to／can／will／do 這類字 → 後面接動詞「原形」':null;
+  if(correct===toIng(base)){
+    if(!BE_BEFORE_RE.test(pre))return null;
+    const regular=!IRREGULAR[base];   // regular past = past participle, so "is opened" could also fit
+    if(regular&&!PROGRESSIVE_CUE_RE.test(sentence)&&NOT_OBJECT_RE.test(after))return null;
+    return '前面有 am／is／are → 用 -ing（正在進行）';
+  }
+  if(correct===toPast(base))return hasPast?'句子裡有 yesterday／last／ago 這類字 → 已經發生的事，用過去式':null;
+  if(hasPast||!hasPresent)return null;   // present answer needs a present-time clue (every day, always…)
+  if(correct===toThirdS(base))return '主詞是 He／She／It 或一個人的名字，又是「每天／常常」的事 → 動詞加 -s／-es';
+  if(correct===base)return '主詞是 I／We／You／They，又是「每天／常常」的事 → 用動詞「原形」';
+  return null;
+}
 function tenseHintText(form,base){
   if(form===toPast(base))return '這句在講「過去」發生的事 → 用過去式';
   if(form===toIng(base))return '這句在講「正在進行」 → 用 -ing 進行式';
@@ -327,7 +446,8 @@ function tenseHintText(form,base){
   return '主詞是 I / We / You / They → 用動詞「原形」';
 }
 
-/* Build a tense (4-option) question. Target = whichever form appears in the sentence. Returns {type,correct,options,baseWord,before,after,zh2,tenseHint} or null. */
+/* Build a tense (4-option) question. Target = whichever form appears in the sentence.
+   Skipped (null) when the sentence has no clue that makes only one option correct. */
 function buildTenseQuestion(w,_otherVerbs){
   if(!w.en||!w.word)return null;
   const base=w.word.toLowerCase();
@@ -339,7 +459,9 @@ function buildTenseQuestion(w,_otherVerbs){
   if(!forms.includes(correct))return null;
   const before=w.en.slice(0,hit.index);
   const after=w.en.slice(hit.index+hit.length);
-  return{type:'tense',correct,options:shuffle(forms),baseWord:base,before,after,zh2:w.zh2||'',zh:w.zh||'',tenseHint:tenseHintText(correct,base)};
+  const tenseHint=tenseHintFor(before,correct,after,base);
+  if(!tenseHint)return null;
+  return{type:'tense',correct,options:shuffle(forms),baseWord:base,before,after,zh2:w.zh2||'',zh:w.zh||'',tenseHint};
 }
 
 function tokenizeSentence(sentence){
@@ -362,7 +484,7 @@ function buildOrderQuestion(w){
 const MAX_CLOZE=3;
 const MAX_ORDER=3;
 function buildQuizItems(pool,total,knownSet=new Set()){
-  const verbs=pool.filter(w=>looksLikeVerb(w.word,w.en));
+  const verbs=pool.filter(isVerbVocab);
   const focus=shuffle(pool.filter(w=>w.isDailyFocus));
   const focusWords=new Set(focus.map(w=>w.word));
   const unknown=shuffle(pool.filter(w=>!focusWords.has(w.word)&&!knownSet.has(w.word)));
@@ -373,7 +495,7 @@ function buildQuizItems(pool,total,knownSet=new Set()){
   let orderBudget=Math.min(MAX_ORDER,Math.floor(total/5)||1);
   const items=[];
   for(const w of chosen){
-    const isVerb=looksLikeVerb(w.word,w.en);
+    const isVerb=isVerbVocab(w);
     let built=null;
     if(orderBudget>0&&w.en&&Math.random()<0.28){
       built=buildOrderQuestion(w);
@@ -398,15 +520,17 @@ function buildQuizItems(pool,total,knownSet=new Set()){
 /* ══ Map quest helpers ═══════════════════════════════════ */
 const MAP_INITIAL_STAGE_COUNT=30;
 const MAP_STAGE_LOOKAHEAD=10;
-const MAP_GROUP_GAP=270;
-const MAP_TOP_MARGIN=200;
-const MAP_BOTTOM_MARGIN=180;
-const MAP_TURN_TOP_OFFSET=110;
 const BOSS_EVERY=5;
+const MAP_ZONE_SIZE=10;
+// One theme zone per 10 stages; the list repeats every 70 stages.
 const MAP_BIOMES=[
-  {name:'新手森林',emoji:'🌲',from:1,to:10,bg:['#ecfdf5','#d1fae5'],color:'#22c55e'},
-  {name:'星砂沙漠',emoji:'🏜️',from:11,to:20,bg:['#fff7ed','#fed7aa'],color:'#f97316'},
-  {name:'熔岩火山',emoji:'🌋',from:21,to:30,bg:['#fff1f2','#fecdd3'],color:'#fb7185'},
+  {key:'forest', name:'新手森林',emoji:'🌲',color:'#22c55e',dark:'#15803d',bg:['#e3f9e9','#bfeecd'],deco:['🌳','🌲','🍄','🌼','🦋','🐿️','🌷']},
+  {key:'desert', name:'星砂沙漠',emoji:'🏜️',color:'#f59e0b',dark:'#b45309',bg:['#fff6d8','#ffe3a6'],deco:['🌵','🐪','🌴','🦂','☀️','🏺','🦎']},
+  {key:'volcano',name:'熔岩火山',emoji:'🌋',color:'#f43f5e',dark:'#be123c',bg:['#ffe6dc','#ffc7b6'],deco:['🌋','🔥','🪨','🦖','🌶️','💎','🦕']},
+  {key:'snow',   name:'冰雪王國',emoji:'❄️',color:'#38bdf8',dark:'#0369a1',bg:['#f1f9ff','#d4ecfb'],deco:['⛄','❄️','🐧','🏔️','🧊','🦭','🎿']},
+  {key:'ocean',  name:'珊瑚海灣',emoji:'🐚',color:'#06b6d4',dark:'#0e7490',bg:['#dbf6f9','#ade8f0'],deco:['🐠','🐚','🐙','🪸','🐳','⛵','🦀']},
+  {key:'candy',  name:'糖果王國',emoji:'🍭',color:'#ec4899',dark:'#be185d',bg:['#ffe8f4','#fcd0e8'],deco:['🍭','🍬','🧁','🍩','🍓','🎀','🍪']},
+  {key:'space',  name:'星空宇宙',emoji:'🪐',color:'#8b5cf6',dark:'#6d28d9',bg:['#ece8ff','#d3caff'],deco:['🪐','⭐','🚀','🌙','☄️','👽','🛸']},
 ];
 function normalizeMapStage(stage){return Math.max(1,Number(stage||1)|0);}
 function mapVisibleStageCount(...stages){
@@ -414,7 +538,8 @@ function mapVisibleStageCount(...stages){
   return Math.max(MAP_INITIAL_STAGE_COUNT,Math.ceil((known+MAP_STAGE_LOOKAHEAD)/BOSS_EVERY)*BOSS_EVERY);
 }
 function isBossStage(stage){return stage>0&&stage%BOSS_EVERY===0;}
-function biomeForStage(stage){const s=((normalizeMapStage(stage)-1)%MAP_INITIAL_STAGE_COUNT)+1;return MAP_BIOMES.find(b=>s>=b.from&&s<=b.to)||MAP_BIOMES[0];}
+function mapZoneIndex(stage){return Math.floor((normalizeMapStage(stage)-1)/MAP_ZONE_SIZE);}
+function biomeForStage(stage){return MAP_BIOMES[mapZoneIndex(stage)%MAP_BIOMES.length];}
 function stageDocId(stage){return `stage_${String(stage).padStart(3,'0')}`;}
 function getPlayerMapStage(profile){return Math.max(1,Number(profile?.mapStage||profile?.level||1));}
 function getEntryMapStage(entry){return Math.max(1,Number(entry?.mapStage||entry?.level||1));}
@@ -432,8 +557,78 @@ function stagePass(score,total,run){
   return clearScore>=target;
 }
 function formatSec(sec){const n=Number(sec||0);return n>0?`${n.toFixed(1)}秒`:'--';}
-function isRankEligible(streak,todayQuiz,level){const days=Number(streak||0),today=Number(todayQuiz||0),lv=Number(level||0);return !(days===1&&today===0&&lv===1);}
 function mapStarsForScore(score,total=15){const st=Number(score||0);if(st>=15)return 3;if(st>=6)return 2;if(st>=1)return 1;return 0;}
+
+/* Map layout: one winding road, stage 1 at the bottom. Pixel coordinates so nothing gets stretched. */
+const MAP_STEP=86,MAP_BOSS_GAP=22,MAP_ZONE_GAP=74,MAP_PAD_TOP=150,MAP_PAD_BOTTOM=128;
+function mapRand(n){const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x);}
+function mapRoadPath(points){
+  if(!points.length)return'';
+  let d=`M${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+  for(let i=0;i<points.length-1;i++){
+    const p0=points[i-1]||points[i],p1=points[i],p2=points[i+1],p3=points[i+2]||p2;
+    const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6,c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
+    d+=` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+function mapZonePath(top,bottom,w,wavy){
+  const t=Math.max(0,top-44);
+  let d=`M0,${t.toFixed(1)} L${w.toFixed(1)},${t.toFixed(1)} L${w.toFixed(1)},${bottom.toFixed(1)}`;
+  if(!wavy)return d+` L0,${bottom.toFixed(1)} Z`;
+  const n=6,seg=w/n;
+  for(let i=n;i>0;i--){const x0=seg*i,x1=seg*(i-1),dip=(i%2?1:-1)*11;d+=` Q${((x0+x1)/2).toFixed(1)},${(bottom+dip).toFixed(1)} ${x1.toFixed(1)},${bottom.toFixed(1)}`;}
+  return d+' Z';
+}
+function buildMapLayout(stageCount,width){
+  const w=Math.max(280,Math.round(width||360));
+  const amp=Math.min(w*0.27,118);
+  const raw=[0];let acc=MAP_PAD_BOTTOM;
+  for(let s=1;s<=stageCount;s++){
+    if(s>1){acc+=MAP_STEP;if(isBossStage(s)||isBossStage(s-1))acc+=MAP_BOSS_GAP;if((s-1)%MAP_ZONE_SIZE===0)acc+=MAP_ZONE_GAP;}
+    raw[s]=acc;
+  }
+  const H=acc+MAP_PAD_TOP;
+  const pts=[];
+  for(let s=1;s<=stageCount;s++){
+    const x=w/2+amp*Math.sin((s-1)/8*Math.PI*2+0.35);
+    pts.push({stage:s,x,y:H-raw[s],boss:isBossStage(s),biome:biomeForStage(s),zone:mapZoneIndex(s)});
+  }
+  const zones=[];
+  const zoneCount=Math.ceil(stageCount/MAP_ZONE_SIZE);
+  for(let z=0;z<zoneCount;z++){
+    const first=z*MAP_ZONE_SIZE+1,last=Math.min(stageCount,(z+1)*MAP_ZONE_SIZE);
+    const bottom=z===0?H:(pts[first-2].y+pts[first-1].y)/2;
+    const top=z===zoneCount-1?0:(pts[last-1].y+pts[last].y)/2;
+    zones.push({idx:z,biome:biomeForStage(first),first,last,top,bottom});
+  }
+  const decos=[],decoSeen={};
+  for(let s=1;s<stageCount;s++){
+    const a=pts[s-1],b=pts[s];
+    if(mapRand(s*3.1)<0.42)continue;
+    const midY=(a.y+b.y)/2,roadX=(a.x+b.x)/2;
+    const leftRoom=roadX-58,rightRoom=w-roadX-58;
+    const goLeft=leftRoom>rightRoom?mapRand(s*7.7)<0.8:mapRand(s*7.7)<0.2;
+    const room=goLeft?leftRoom:rightRoom;
+    if(room<30)continue;
+    const x=goLeft?16+mapRand(s*5.3)*(room-22):roadX+58+6+mapRand(s*5.3)*(room-22);
+    const bio=biomeForStage(s),z=mapZoneIndex(s);
+    const k=(decoSeen[z]=(decoSeen[z]||0)+1);   // walk through the zone's list so neighbours differ
+    decos.push({key:s,x,y:midY+(mapRand(s*2.9)-0.5)*20,emoji:bio.deco[(k+Math.floor(mapRand(z*5.5)*bio.deco.length))%bio.deco.length],size:24+Math.round(mapRand(s*6.6)*10),rot:Math.round((mapRand(s*8.8)-0.5)*16)});
+  }
+  const start={x:pts[0].x,y:H-MAP_PAD_BOTTOM+92};
+  const end={x:pts[pts.length-1].x+(w/2-pts[pts.length-1].x)*0.6,y:pts[pts.length-1].y-96};
+  return{w,H,amp,pts,zones,decos,start,end};
+}
+function effectiveStreak(streakCur,lastPlayDate,todayKey=taipeiDateKey()){
+  const n=Number(streakCur||0);
+  if(n<=0)return 0;
+  const last=String(lastPlayDate||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(last))return n;
+  const diff=Math.round((dateKeyToUtcMs(todayKey)-dateKeyToUtcMs(last))/86400000);
+  return diff<=1?n:0;
+}
+function isRankEligible(streak,todayQuiz,level){const days=Number(streak||0),today=Number(todayQuiz||0),lv=Number(level||0);return !(days===1&&today===0&&lv===1);}
 
 /* ══ Shared UI ═══════════════════════════════════════════ */
 function Confetti({active}){
@@ -586,7 +781,8 @@ function pickFeedMessage(name,full){
 
 function FeedReaction({pet,newHp,msg,onClose}){
   useEffect(()=>{const t=setTimeout(onClose,2200);return()=>clearTimeout(t);},[onClose]);
-  return(<div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:120,padding:24,cursor:'pointer'}}>
+  const host=document.getElementById('root');
+  const node=(<div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:120,padding:24,cursor:'pointer'}}>
     <div style={{background:'#fff',borderRadius:24,padding:'28px 24px 22px',width:'100%',maxWidth:300,textAlign:'center',boxShadow:'0 14px 40px rgba(0,0,0,0.25)',animation:'pop 0.25s ease-out'}}>
       <div style={{animation:'float 1.2s ease-in-out infinite',display:'inline-block',position:'relative',overflow:'visible'}}>
         {pet?.img?<img src={pet.img} alt="" style={{width:96,height:96,objectFit:'contain'}}/>:<span style={{fontSize:80}}>🍖</span>}
@@ -604,6 +800,7 @@ function FeedReaction({pet,newHp,msg,onClose}){
       </div>
     </div>
   </div>);
+  return host?ReactDOM.createPortal(node,host):node;
 }
 
 function LevelUpModal({level,unlocked=[],pc,onClose}){
@@ -637,16 +834,17 @@ function PetCard({fb,refreshFb,onSelectPet,onStart,pc}){
   const curHp=pet&&helpers?helpers.calcCurrentHp(pet):0;
   const isVisitor=!pet;
   const isStarved=!isVisitor&&curHp<=0;
+  const isFull=!isVisitor&&curHp>=100;
 
   const handleFeed=async()=>{
-    if(feeding||isVisitor||isStarved||foodCount<=0)return;
+    if(feeding||isVisitor||isStarved||isFull||foodCount<=0)return;
     setFeeding(true);
     try{
       const r=await window.FB.ops.feedMyPet(window.FB.uid);
       setReaction({newHp:r.newHp,msg:pickFeedMessage(r.petName,r.newHp>=100)});
       await refreshFb();
     }catch(e){
-      const map={'no-food':'你沒有飼料了，再答對一些題目吧！','no-pet':'請先選一隻寵物喔！','pet-starved':'牠已經餓到不能餵了…','not-owner':'這不是你的寵物。'};
+      const map={'no-food':'你沒有飼料了，再答對一些題目吧！','no-pet':'請先選一隻寵物喔！','pet-starved':'牠已經餓到不能餵了…','not-owner':'這不是你的寵物。','pet-full':'牠已經吃飽了，等肚子餓再餵！'};
       setErr(map[e.message]||`餵食失敗：${e.message}`);
       await refreshFb();
     }finally{setFeeding(false);}
@@ -703,7 +901,7 @@ function PetCard({fb,refreshFb,onSelectPet,onStart,pc}){
       <div style={{flex:1,fontSize:13,fontWeight:800,color:'#666',display:'flex',alignItems:'center',gap:6}}>
         <span style={{fontSize:16}}>🍖</span><span>:</span><span style={{color:'#FF9800',letterSpacing:0.5}}>{numToEnglish(foodCount)}</span>
       </div>
-      <button onClick={handleFeed} disabled={feeding||isStarved||foodCount<=0} style={{padding:'8px 16px',borderRadius:12,border:'none',cursor:(feeding||isStarved||foodCount<=0)?'not-allowed':'pointer',background:(feeding||isStarved||foodCount<=0)?'#e5e7eb':'linear-gradient(135deg,#FF9800,#fbbf24)',color:(feeding||isStarved||foodCount<=0)?'#9ca3af':'#fff',fontSize:13,fontWeight:900,fontFamily:'inherit',boxShadow:(feeding||isStarved||foodCount<=0)?'none':'0 3px 10px rgba(255,152,0,0.35)'}}>{feeding?'…':'餵食'}</button>
+      <button onClick={handleFeed} disabled={feeding||isStarved||isFull||foodCount<=0} style={{padding:'8px 16px',borderRadius:12,border:'none',cursor:(feeding||isStarved||isFull||foodCount<=0)?'not-allowed':'pointer',background:(feeding||isStarved||isFull||foodCount<=0)?'#e5e7eb':'linear-gradient(135deg,#FF9800,#fbbf24)',color:(feeding||isStarved||isFull||foodCount<=0)?'#9ca3af':'#fff',fontSize:13,fontWeight:900,fontFamily:'inherit',boxShadow:(feeding||isStarved||isFull||foodCount<=0)?'none':'0 3px 10px rgba(255,152,0,0.35)'}}>{feeding?'…':isFull?'吃飽了':'餵食'}</button>
     </div>
     {err&&<div style={{position:'absolute',top:-30,left:'50%',transform:'translateX(-50%)',background:'#fff4e5',color:'#9a4a00',padding:'6px 12px',borderRadius:10,fontSize:12,fontWeight:700,boxShadow:'0 2px 8px rgba(0,0,0,0.15)',whiteSpace:'nowrap',zIndex:5}}>{err}</div>}
     {reaction&&<FeedReaction pet={pet} newHp={reaction.newHp} msg={reaction.msg} onClose={()=>setReaction(null)}/>}
@@ -1119,11 +1317,12 @@ function FlashScreen({charSrc,flashAll,knownWords,refreshFb,onNav,pc,voiceGender
           </>
         ):(()=>{
           const sentence=card.en||'';
-          const wIdx=card.word&&sentence?sentence.toLowerCase().indexOf(card.word.toLowerCase()):-1;
+          const hit=card.word&&sentence?findWordInSentence(sentence,card.word):null;
+          const wIdx=hit?hit.index:-1,wLen=hit?hit.length:0;
           const sentenceNode=sentence?(
             <div style={{width:'100%',padding:'4px 2px'}}>
               <div style={{fontSize:18,color:'#555',textAlign:'center',lineHeight:1.6,fontStyle:'italic'}}>
-                {wIdx>=0?(<>"{sentence.slice(0,wIdx)}<span style={{color:catColor,fontWeight:900,fontStyle:'normal'}}>{sentence.slice(wIdx,wIdx+card.word.length)}</span>{sentence.slice(wIdx+card.word.length)}"</>):`"${sentence}"`}
+                {wIdx>=0?(<>"{sentence.slice(0,wIdx)}<span style={{color:catColor,fontWeight:900,fontStyle:'normal'}}>{sentence.slice(wIdx,wIdx+wLen)}</span>{sentence.slice(wIdx+wLen)}"</>):`"${sentence}"`}
               </div>
             </div>
           ):(
@@ -1165,9 +1364,14 @@ function FlashScreen({charSrc,flashAll,knownWords,refreshFb,onNav,pc,voiceGender
 
 
 /* ══ MAP QUEST ═══════════════════════════════════════════ */
-function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudEntries,stageRecords,onRefreshMap}){
+function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudEntries,stageRecords,onRefreshMap,ready=true}){
   const scrollRef=useRef(null);
-  const currentNodeRef=useRef(null);
+  const boardRef=useRef(null);
+  const [boardW,setBoardW]=useState(362);
+  const [showLocate,setShowLocate]=useState(false);
+  const [waitedLong,setWaitedLong]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setWaitedLong(true),8000);return()=>clearTimeout(t);},[]);
+  const live=ready||waitedLong;
   const currentStage=getPlayerMapStage(profile);
   const records=useMemo(()=>{const m=new Map();(stageRecords||[]).forEach(r=>m.set(Number(r.stage||0),r));return m;},[stageRecords]);
   const mapStars=profile?.mapStars||{};
@@ -1177,109 +1381,129 @@ function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudE
     return mapVisibleStageCount(currentStage,entryMax,recordMax);
   },[currentStage,cloudEntries,stageRecords]);
   const friends=useMemo(()=>{const map=new Map();(cloudEntries||[]).filter(e=>String(e.uid||'')!==String(uid||'')&&String(e.name||'')!==String(studentName||'')).slice(0,16).forEach((e,i)=>{const st=Math.min(stageCount,getEntryMapStage(e));if(!map.has(st))map.set(st,[]);map.get(st).push({...e,rank:i+1});});return map;},[cloudEntries,uid,studentName,stageCount]);
-  const boardH=useMemo(()=>{
-    const groupCount=Math.ceil(stageCount/BOSS_EVERY);
-    return MAP_BOTTOM_MARGIN+MAP_TOP_MARGIN+MAP_TURN_TOP_OFFSET+Math.max(0,groupCount-1)*MAP_GROUP_GAP;
-  },[stageCount]);
-  const points=useMemo(()=>{
-    // Five-stage turn pockets: :>● then ●<: .
-    // Boss stages sit on the outer edge; regular stages form the turn shape.
-    const baseY=boardH-MAP_BOTTOM_MARGIN;
-    const rightTurn=[
-      {x:20,y:0},   // 1: approach
-      {x:45,y:0},   // 2: lower colon
-      {x:45,y:-110},// 3: upper colon
-      {x:64,y:-55}, // 4: arrow neck
-      {x:84,y:-55}, // 5: boss dot
-    ];
-    const leftTurn=[
-      {x:80,y:0},   // 6: approach
-      {x:55,y:0},   // 7: lower colon
-      {x:55,y:-110},// 8: upper colon
-      {x:36,y:-55}, // 9: arrow neck
-      {x:16,y:-55}, // 10: boss dot
-    ];
-    return Array.from({length:stageCount},(_,i)=>{
-      const stage=i+1;
-      const group=Math.floor((stage-1)/5);
-      const slot=(stage-1)%5;
-      const tpl=group%2===0?rightTurn:leftTurn;
-      const pt=tpl[slot];
-      return{stage,x:pt.x,y:baseY-group*MAP_GROUP_GAP+pt.y,biome:biomeForStage(stage),boss:isBossStage(stage)};
-    });
-  },[boardH,stageCount]);
-  useEffect(()=>{
-    const t=setTimeout(()=>{
-      const el=scrollRef.current;
-      const cur=points.find(p=>p.stage===currentStage);
-      if(el&&cur){
-        const target=Math.max(0,cur.y-el.clientHeight*0.42);
-        try{el.scrollTo({top:target,behavior:'smooth'});}catch{el.scrollTop=target;}
-      }else currentNodeRef.current?.scrollIntoView?.({block:'center',behavior:'smooth'});
-    },180);
-    return()=>clearTimeout(t);
-  },[currentStage,points]);
-  const cleared=Math.max(0,currentStage-1);
-  const nextBoss=Math.ceil(currentStage/BOSS_EVERY)*BOSS_EVERY;
-  const pointByStage=new Map(points.map(p=>[p.stage,p]));
-  const stageLine=(a,b)=>{
-    const pa=pointByStage.get(a),pb=pointByStage.get(b);if(!pa||!pb)return null;
-    const color=biomeForStage(a).color;
-    return <g key={`line-${a}`}><line x1={`${pa.x}%`} y1={pa.y} x2={`${pb.x}%`} y2={pb.y} stroke="#fff" strokeWidth="18" strokeLinecap="round"/><line x1={`${pa.x}%`} y1={pa.y} x2={`${pb.x}%`} y2={pb.y} stroke={color} strokeWidth="12" strokeLinecap="round" strokeDasharray="9 10"/></g>;
+  useLayoutEffect(()=>{
+    const el=boardRef.current;if(!el)return;
+    const measure=()=>{const w=Math.round(el.clientWidth);if(w>0)setBoardW(prev=>Math.abs(prev-w)>1?w:prev);};
+    measure();
+    if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(measure);ro.observe(el);return()=>ro.disconnect();}
+    window.addEventListener('resize',measure);return()=>window.removeEventListener('resize',measure);
+  },[]);
+  const L=useMemo(()=>buildMapLayout(stageCount,boardW),[stageCount,boardW]);
+  const curPt=L.pts[Math.min(stageCount,currentStage)-1]||L.pts[0];
+  const roads=useMemo(()=>{
+    const all=[L.start,...L.pts,L.end];
+    const done=[L.start,...L.pts.slice(0,Math.max(1,Math.min(stageCount,currentStage)))];
+    return{all:mapRoadPath(all),done:mapRoadPath(done)};
+  },[L,currentStage,stageCount]);
+  const scrollToCurrent=useCallback((smooth)=>{
+    const el=scrollRef.current,board=boardRef.current;if(!el||!board||!curPt)return;
+    const target=Math.max(0,board.offsetTop+curPt.y-el.clientHeight*0.56);
+    try{el.scrollTo({top:target,behavior:smooth?'smooth':'auto'});}catch{el.scrollTop=target;}
+  },[curPt]);
+  useEffect(()=>{if(!live)return;const t=setTimeout(()=>scrollToCurrent(false),40);return()=>clearTimeout(t);},[live,scrollToCurrent]);
+  const onScroll=()=>{
+    const el=scrollRef.current,board=boardRef.current;if(!el||!board||!curPt)return;
+    const y=board.offsetTop+curPt.y,top=el.scrollTop,bot=top+el.clientHeight;
+    const visible=y>top+30&&y<bot-30;
+    setShowLocate(v=>v===!visible?v:!visible);
   };
-  const renderNode=(p)=>{
-    const stage=p.stage,locked=stage>currentStage,done=stage<currentStage,current=stage===currentStage,boss=p.boss,biome=p.biome;
-    const rec=records.get(stage)||{};
-    const people=friends.get(stage)||[];
-    const bossName=rec.firstClearerName||rec.bossName||'等你成為首位通關者';
+
+  const zoneBiome=biomeForStage(currentStage);
+  const zoneFirst=mapZoneIndex(currentStage)*MAP_ZONE_SIZE+1;
+  const zoneDone=Math.max(0,Math.min(MAP_ZONE_SIZE,currentStage-zoneFirst));
+  const onBoss=isBossStage(currentStage);
+  const nextBoss=Math.ceil(currentStage/BOSS_EVERY)*BOSS_EVERY;
+  const subtitle=onBoss?`第 ${currentStage} 關・👑 魔王關！`:`第 ${currentStage} 關・再 ${nextBoss-currentStage} 關遇到魔王`;
+
+  const startStage=(stage,boss,biome,rec)=>{
     const bossClearSec=defaultBossAvgSec(stage);
     const bossChallengeSec=Number(rec.bestBossAvgSec||rec.bossAvgSec||rec.firstClearerAvgSec||bossClearSec);
-    const firstAvgSec=Number(rec.firstClearerAvgSec||rec.bestBossAvgSec||0);
-    const firstAvatarId=rec.firstClearerAvatarId||rec.bossAvatarId||null;
-    const firstAvatarSrc=firstAvatarId?(CHARACTERS[petIdxFromId(firstAvatarId)??avatarIdxFromId(firstAvatarId)]?.img||CHARACTERS[0].img):null;
-    const size=boss?62:54;
-    return(<div key={stage} ref={current?currentNodeRef:null} style={{position:'absolute',left:`${p.x}%`,top:p.y,transform:'translate(-50%,-50%)',zIndex:locked?2:5,width:110,height:96,display:'flex',alignItems:'center',justifyContent:'center'}}>
-      {boss&&firstAvatarSrc&&<img src={firstAvatarSrc} alt="首位通關寵物" style={{position:'absolute',top:-36,left:'50%',transform:'translateX(-50%)',width:32,height:32,objectFit:'contain',filter:'drop-shadow(0 3px 4px rgba(0,0,0,.22))',zIndex:4}}/>}
-      {boss&&<div style={{position:'absolute',top:firstAvatarSrc?-17:-18,left:'50%',transform:'translateX(-50%)',fontSize:23,filter:'drop-shadow(0 2px 2px rgba(0,0,0,0.18))',zIndex:3}}>👑</div>}
-      <button onClick={()=>!locked&&onStartStage({stage,isBoss:boss,biome,bossName,bossClearSec,bossChallengeSec})} disabled={locked} style={{position:'relative',width:size,height:size,border:'none',borderRadius:'50%',background:locked?'linear-gradient(145deg,#e5e7eb,#cbd5e1)':done?'linear-gradient(145deg,#75e49a,#22c55e)':current?'linear-gradient(145deg,#ffe680,#ffb703)':'linear-gradient(145deg,#74d7ff,#2797ff)',boxShadow:locked?'inset 0 3px 8px rgba(255,255,255,.7),0 5px 12px rgba(15,23,42,.12)':current?'0 0 0 5px rgba(255,183,3,.22),0 10px 24px rgba(255,183,3,.42),inset 0 4px 7px rgba(255,255,255,.72)':'0 8px 18px rgba(39,151,255,.28),inset 0 4px 7px rgba(255,255,255,.70)',cursor:locked?'not-allowed':'pointer',fontFamily:'inherit',animation:current?'float 2.2s ease-in-out infinite':'none'}}>
-        <span style={{position:'absolute',inset:9,borderRadius:'50%',background:locked?'rgba(255,255,255,.65)':'rgba(255,255,255,.88)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:boss?17:18,fontWeight:900,color:locked?'#94a3b8':done?'#15803d':'#1a1a2e',boxShadow:'inset 0 2px 5px rgba(255,255,255,.9)'}}>{stage}</span>
-        {locked&&<span style={{position:'absolute',right:4,top:2,fontSize:13,filter:'drop-shadow(0 1px 1px rgba(255,255,255,.9))'}}>🔒</span>}
+    const bossName=rec.firstClearerName||rec.bossName||'等你成為首位通關者';
+    onStartStage({stage,isBoss:boss,biome,bossName,bossClearSec,bossChallengeSec});
+  };
+  const avatarSrc=(id)=>{if(!id)return null;const idx=petIdxFromId(id)??avatarIdxFromId(id);return CHARACTERS[idx]?.img||CHARACTERS[0].img;};
+
+  const renderNode=(p)=>{
+    const stage=p.stage,boss=p.boss,biome=p.biome;
+    const locked=stage>currentStage,done=stage<currentStage,current=stage===currentStage;
+    const rec=records.get(stage)||{};
+    const stars=done?Math.max(0,Math.min(3,Number(mapStars[stage]||0))):0;
+    const people=friends.get(stage)||[];
+    const size=boss?68:current?62:54;
+    const roomy=p.x<L.w/2?'left':'right';      // side with more space (chip anchors to the node's far edge)
+    const food=isFoodBonusStage(stage);
+    const firstSrc=boss?avatarSrc(rec.firstClearerAvatarId||rec.bossAvatarId):null;
+    let bg,edge,fg;
+    if(current){bg='linear-gradient(180deg,#ffe27a,#ffb703)';edge='#d48806';fg='#fff';}
+    else if(done){bg=`linear-gradient(180deg,${biome.color},${biome.dark})`;edge=biome.dark;fg='#fff';}
+    else if(boss){bg='linear-gradient(180deg,#c4b5fd,#8b5cf6)';edge='#6d28d9';fg='#fff';}
+    else{bg='linear-gradient(180deg,#f1f5f9,#dbe3ec)';edge='#c3cfdc';fg='#94a3b8';}
+    const sideAnchor=(side,extra={})=>({position:'absolute',top:'50%',transform:'translateY(-50%)',[side==='left'?'left':'right']:size/2+8,...extra});
+    return(<div key={stage} style={{position:'absolute',left:p.x,top:p.y,width:0,height:0,zIndex:current?9:locked?3:5}}>
+      {current&&<span style={{position:'absolute',left:-size/2,top:-size/2,width:size,height:size,borderRadius:'50%',border:'3px solid rgba(255,183,3,.6)',animation:'mapPulse 1.7s ease-out infinite',pointerEvents:'none'}}/>}
+      <button className="map-node" aria-label={`第 ${stage} 關${boss?'（魔王）':''}`} disabled={locked||!live} onClick={()=>startStage(stage,boss,biome,rec)}
+        style={{position:'absolute',left:-size/2,top:-size/2,width:size,height:size,borderRadius:'50%',border:`3px solid ${locked&&!boss?'#fff':'rgba(255,255,255,.95)'}`,background:bg,boxShadow:`0 5px 0 ${edge},0 9px 16px rgba(15,23,42,.18)`,cursor:locked?'default':'pointer',padding:0,fontFamily:'inherit',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1,opacity:locked&&boss?0.82:1}}>
+        {boss&&<span style={{fontSize:15,marginTop:-2,marginBottom:1,filter:locked?'grayscale(.35)':'none'}}>👑</span>}
+        <span style={{fontSize:boss?17:current?21:18,fontWeight:900,color:fg,textShadow:fg==='#fff'?'0 1px 2px rgba(0,0,0,.25)':'none'}}>{stage}</span>
+        {locked&&!boss&&<span style={{position:'absolute',right:-4,bottom:-4,fontSize:12}}>🔒</span>}
       </button>
-      <div style={{position:'absolute',left:'50%',bottom:-2,transform:'translateX(-50%)',display:'flex',gap:0,letterSpacing:-2,fontSize:15,lineHeight:1,textShadow:'0 1px 2px rgba(255,255,255,.85)'}}>
-        {[0,1,2].map(i=><span key={i} style={{opacity:i<(Number(mapStars[stage]||0))?1:0.30,filter:i<(Number(mapStars[stage]||0))?'saturate(1.2)':'grayscale(1)'}}> {i<(Number(mapStars[stage]||0))?'⭐':'☆'} </span>)}
-      </div>
-      {current&&<img src={charSrc} alt="目前寵物" style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-62%)',width:40,height:40,objectFit:'contain',filter:'drop-shadow(0 4px 5px rgba(0,0,0,.24))',zIndex:8,pointerEvents:'none'}}/>}
-      {boss&&<div style={{position:'absolute',left:'50%',top:firstAvatarSrc?-86:-62,transform:'translateX(-50%)',width:112,background:'#fff',border:`2px solid ${biome.color}55`,borderRadius:14,padding:'5px 7px',boxShadow:'0 4px 13px rgba(0,0,0,.10)',fontSize:9,color:'#334155',fontWeight:900,lineHeight:1.25,textAlign:'center',zIndex:6}}><div style={{color:'#fb7185',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{rec.firstClearerName?(<>{rec.firstClearerName}{firstAvgSec>0&&<span style={{color:'#64748b'}}> (AVG {formatSec(firstAvgSec)})</span>}</>):'首位通關者'}</div><div style={{color:'#94a3b8'}}>每題限{formatSec(bossClearSec)}</div></div>}
-      {people.length>0&&<div style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-62%)',display:'flex',pointerEvents:'none',zIndex:7}}>{people.slice(0,3).map((e,i)=>{const idx=petIdxFromId(e.avatarId)??avatarIdxFromId(e.avatarId);const src=CHARACTERS[idx]?.img||CHARACTERS[0].img;return <img key={(e.uid||e.name||i)+i} src={src} title={e.name||'玩家'} style={{width:40,height:40,objectFit:'contain',filter:'drop-shadow(0 3px 4px rgba(0,0,0,.22))',marginLeft:i?-24:0}}/>;})}</div>}
+      {current&&<img src={charSrc} alt="目前寵物" style={{position:'absolute',left:0,bottom:size/2-10,width:48,height:48,objectFit:'contain',filter:'drop-shadow(0 4px 4px rgba(0,0,0,.25))',animation:'petHop 1.6s ease-in-out infinite',pointerEvents:'none',zIndex:2}}/>}
+      {current&&live&&<button onClick={()=>startStage(stage,boss,biome,rec)} style={{position:'absolute',left:0,top:size/2+9,transform:'translateX(-50%)',border:'none',background:'#fff',color:'#f08c00',fontSize:12,fontWeight:900,padding:'4px 10px',borderRadius:999,boxShadow:'0 3px 10px rgba(0,0,0,.14)',whiteSpace:'nowrap',cursor:'pointer',fontFamily:'inherit'}}>▶ 開始</button>}
+      {done&&<div style={{position:'absolute',left:0,top:size/2+5,transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:13,lineHeight:1,letterSpacing:-1,pointerEvents:'none'}}>{[0,1,2].map(i=><span key={i} style={{color:i<stars?'#ffc21a':'#ffffff',textShadow:i<stars?'0 1px 0 #c2410c,0 0 3px rgba(255,255,255,.9)':'0 0 1px #94a3b8,0 1px 1px #94a3b8'}}>★</span>)}</div>}
+      {food&&<div title={`通過第 ${stage} 關得到肉塊 ×${MAP_FOOD_BONUS}`} style={{position:'absolute',left:size/2-16,top:-size/2-10,display:'flex',alignItems:'center',gap:1,background:'#fff',borderRadius:999,padding:'2px 6px 2px 3px',boxShadow:'0 2px 6px rgba(0,0,0,.15)',fontSize:10,fontWeight:900,color:'#ea580c',opacity:done?0.55:1,pointerEvents:'none',whiteSpace:'nowrap'}}><span style={{fontSize:13}}>🍖</span>{done?'✓':`+${MAP_FOOD_BONUS}`}</div>}
+      {(boss||people.length>0)&&<div style={sideAnchor(roomy,{display:'flex',flexDirection:'column',alignItems:roomy==='left'?'flex-start':'flex-end',gap:4,pointerEvents:'none',zIndex:1})}>
+        {people.length>0&&<div style={{display:'flex',alignItems:'center'}}>
+          {people.slice(0,2).map((e,i)=><img key={(e.uid||e.name||'')+i} src={avatarSrc(e.avatarId)} title={e.name||'玩家'} alt={e.name||'玩家'} style={{width:30,height:30,objectFit:'contain',background:'#fff',borderRadius:'50%',border:'2px solid #fff',boxShadow:'0 2px 6px rgba(0,0,0,.18)',marginLeft:i?-10:0}}/>)}
+          {people.length>2&&<span style={{marginLeft:-6,fontSize:10,fontWeight:900,color:'#475569',background:'#fff',borderRadius:999,padding:'2px 5px',boxShadow:'0 2px 6px rgba(0,0,0,.15)'}}>+{people.length-2}</span>}
+        </div>}
+        {boss&&<div style={{background:'#fff',borderRadius:12,padding:'5px 8px',boxShadow:'0 3px 10px rgba(0,0,0,.12)',border:`1.5px solid ${done?biome.color+'66':'#c4b5fd'}`,fontSize:10,fontWeight:900,color:'#334155',lineHeight:1.35,whiteSpace:'nowrap'}}>
+          <div style={{color:done?biome.dark:'#7c3aed'}}>{done?'魔王已打倒':'魔王關'}</div>
+          <div style={{color:'#64748b',fontWeight:800}}>⏱ 每題 {defaultBossAvgSec(stage)} 秒</div>
+          {rec.firstClearerName&&<div style={{display:'flex',alignItems:'center',gap:3,color:'#f43f5e',maxWidth:96,overflow:'hidden'}}>{firstSrc&&<img src={firstSrc} alt="" style={{width:16,height:16,objectFit:'contain'}}/>}<span style={{overflow:'hidden',textOverflow:'ellipsis'}}>首通 {rec.firstClearerName}</span></div>}
+        </div>}
+      </div>}
     </div>);
   };
-  const foodBonuses=mapFoodBonusStages(stageCount).map(stage=>{const p=pointByStage.get(stage);if(!p)return null;const side=p.x>50?-1:1;const got=stage<currentStage;return(<div key={`food-${stage}`} style={{position:'absolute',left:`${p.x+side*30}%`,top:p.y-78,transform:'translate(-50%,-50%)',zIndex:3,textAlign:'center',opacity:got?0.42:1}}><div title={`通過第 ${stage} 關獲得肉塊 ×${MAP_FOOD_BONUS}`} style={{width:38,height:38,borderRadius:13,background:'#fff8',border:'2px dashed #fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,boxShadow:'0 3px 10px rgba(0,0,0,.09)'}}>🍖</div><div style={{fontSize:9,fontWeight:900,color:'#111827',textShadow:'0 1px 2px rgba(255,255,255,.75)',marginTop:1}}>+{MAP_FOOD_BONUS}</div><div style={{height:2,width:34,background:'repeating-linear-gradient(90deg,#fff 0 5px,transparent 5px 10px)',transform:`translate(${side*-12}px,22px) rotate(${side*24}deg)`}}/></div>);});
-  return(<div className="screen" style={{background:'linear-gradient(170deg,#fafeff 0%,#f0fdf8 100%)'}}>
-    <div style={{padding:'42px 18px 10px',background:'linear-gradient(180deg,#ffffff,#f8fdff)',boxShadow:'0 2px 12px rgba(0,0,0,.04)',zIndex:10}}>
+
+  return(<div className="screen" style={{background:zoneBiome.bg[0]}}>
+    <div style={{padding:'42px 16px 10px',background:'#fff',boxShadow:'0 2px 12px rgba(0,0,0,.06)',zIndex:10,flexShrink:0}}>
       <div style={{display:'flex',alignItems:'center',gap:12}}>
-        <div style={{width:50,height:50,borderRadius:18,background:'#fff',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 3px 12px rgba(0,0,0,0.07)'}}><img src={charSrc} alt="" style={{width:43,height:43,objectFit:'contain'}}/></div>
-        <div style={{flex:1,minWidth:0}}><div style={{fontSize:20,fontWeight:900,color:'#1a1a2e'}}>世界地圖闖關</div><div style={{fontSize:12,color:'#94a3b8',fontWeight:800}}>{studentName}：第 {currentStage} 關・下一魔王第 {nextBoss} 關</div></div>
-        <button onClick={onRefreshMap} style={{border:'none',background:'#fff',borderRadius:14,padding:'10px 12px',fontSize:16,cursor:'pointer',boxShadow:'0 2px 10px rgba(0,0,0,0.06)'}}>↻</button>
+        <div style={{width:48,height:48,borderRadius:16,background:`${zoneBiome.color}14`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><img src={charSrc} alt="" style={{width:42,height:42,objectFit:'contain'}}/></div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:19,fontWeight:900,color:'#1a1a2e'}}>世界地圖闖關</div>
+          <div style={{fontSize:12,color:'#64748b',fontWeight:800,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{studentName}：{subtitle}</div>
+        </div>
+        <button onClick={onRefreshMap} aria-label="重新整理地圖" style={{border:'none',background:'#f1f5f9',borderRadius:14,width:42,height:42,fontSize:17,cursor:'pointer',flexShrink:0}}>↻</button>
       </div>
-      <div style={{height:9,background:'#eef2f7',borderRadius:999,overflow:'hidden',marginTop:12}}><div style={{height:'100%',width:`${Math.min(100,cleared/stageCount*100)}%`,background:'linear-gradient(90deg,#61c2ff,#22c55e,#ffb703)',borderRadius:999}}/></div>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginTop:10}}>
+        <span style={{fontSize:11,fontWeight:900,color:zoneBiome.dark,background:`${zoneBiome.color}1c`,borderRadius:999,padding:'3px 9px',whiteSpace:'nowrap'}}>{zoneBiome.emoji} {zoneBiome.name}</span>
+        <div style={{flex:1,height:8,background:'#eef2f7',borderRadius:999,overflow:'hidden'}}><div style={{height:'100%',width:`${zoneDone/MAP_ZONE_SIZE*100}%`,background:`linear-gradient(90deg,${zoneBiome.color}aa,${zoneBiome.color})`,borderRadius:999,transition:'width .4s'}}/></div>
+        <span style={{fontSize:11,fontWeight:900,color:'#94a3b8',whiteSpace:'nowrap'}}>{zoneDone}/{MAP_ZONE_SIZE}</span>
+      </div>
     </div>
-    <div ref={scrollRef} className="scroll-body" style={{padding:'10px 14px 14px',background:'#7c4a24'}}>
-      <div style={{position:'relative',height:boardH,border:'5px solid #fff',borderRadius:30,overflow:'hidden',boxShadow:'inset 0 0 0 2px rgba(255,255,255,.45),0 8px 28px rgba(0,0,0,.24)',background:'linear-gradient(180deg,#f8ffff 0%,#dff8f6 31%,#fff7c2 55%,#fff0a3 72%,#d8f8a8 100%)'}}>
-        <svg viewBox="0 0 390 1360" preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',zIndex:0,pointerEvents:'none'}}>
-          <path d="M0 115 C70 55 135 170 205 92 S330 25 390 92 V360 H0 Z" fill="#9ceee7" opacity="0.32"/>
-          <path d="M0 190 C88 120 142 250 225 168 S330 112 390 176 V430 H0 Z" fill="#69d9d6" opacity="0.30"/>
-          <path d="M0 280 C70 210 155 330 235 252 S330 215 390 260 V520 H0 Z" fill="#4ccfd0" opacity="0.22"/>
-          <path d="M0 500 C86 430 135 560 218 486 S326 425 390 488 V755 H0 Z" fill="#fff3a2" opacity="0.64"/>
-          <path d="M0 590 C72 535 150 640 226 574 S325 532 390 590 V825 H0 Z" fill="#ffd976" opacity="0.36"/>
-          <path d="M0 835 C72 775 155 910 235 826 S325 765 390 825 V1085 H0 Z" fill="#b9ef8f" opacity="0.55"/>
-          <path d="M0 940 C88 860 145 1015 230 925 S330 850 390 930 V1225 H0 Z" fill="#7edb72" opacity="0.30"/>
-        </svg>
-        <div style={{position:'absolute',left:-30,top:75,width:145,height:62,borderRadius:'50%',background:'#fff8',filter:'blur(.2px)'}}/><div style={{position:'absolute',right:-35,top:230,width:130,height:55,borderRadius:'50%',background:'#fff7'}}/>
-        <div style={{position:'absolute',left:18,top:290,fontSize:34}}>🏜️</div><div style={{position:'absolute',right:18,top:610,fontSize:34}}>🌾</div><div style={{position:'absolute',left:18,bottom:40,fontSize:34}}>🚩</div><div style={{position:'absolute',right:18,bottom:115,fontSize:38}}>🌲</div>
-        <svg width="100%" height="100%" style={{position:'absolute',inset:0,zIndex:1,overflow:'visible'}}>{Array.from({length:stageCount-1},(_,i)=>stageLine(i+1,i+2))}</svg>
-        {foodBonuses}
-        {points.map(renderNode)}
+    <div style={{flex:1,minHeight:0,position:'relative',display:'flex',flexDirection:'column'}}>
+      <div ref={scrollRef} onScroll={onScroll} className="scroll-body" style={{position:'relative'}}>
+        <div ref={boardRef} style={{position:'relative',width:'100%',height:L.H,overflow:'hidden'}}>
+          <svg width={L.w} height={L.H} viewBox={`0 0 ${L.w} ${L.H}`} style={{position:'absolute',left:0,top:0,display:'block',pointerEvents:'none'}} aria-hidden="true">
+            <defs>{L.zones.map(z=><linearGradient key={z.idx} id={`mapz${z.idx}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={z.biome.bg[0]}/><stop offset="1" stopColor={z.biome.bg[1]}/></linearGradient>)}</defs>
+            {L.zones.map(z=><path key={'z'+z.idx} d={mapZonePath(z.top,z.bottom,L.w,z.idx>0)} fill={`url(#mapz${z.idx})`}/>)}
+            {L.zones.map(z=>{const h=z.bottom-z.top;return(<g key={'blob'+z.idx} opacity="0.35"><ellipse cx={L.w*(0.18+mapRand(z.idx*3+1)*0.2)} cy={z.top+h*0.3} rx={L.w*0.34} ry={46} fill="#ffffff"/><ellipse cx={L.w*(0.62+mapRand(z.idx*3+2)*0.2)} cy={z.top+h*0.72} rx={L.w*0.3} ry={40} fill="#ffffff"/></g>);})}
+            <path d={roads.all} fill="none" stroke="rgba(15,23,42,.10)" strokeWidth="32" strokeLinecap="round" strokeLinejoin="round" transform="translate(0,5)"/>
+            <path d={roads.all} fill="none" stroke="#ead2a6" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d={roads.all} fill="none" stroke="#fffaf0" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d={roads.all} fill="none" stroke="#e7cd9c" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 13"/>
+            <path d={roads.done} fill="none" stroke="#ffd34d" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" opacity="0.95"/>
+            <path d={roads.done} fill="none" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="2 12" opacity="0.95"/>
+          </svg>
+          {L.decos.map(d=><span key={'d'+d.key} aria-hidden="true" style={{position:'absolute',left:d.x,top:d.y,transform:`translate(-50%,-50%) rotate(${d.rot}deg)`,fontSize:d.size,lineHeight:1,opacity:0.92,pointerEvents:'none',filter:'drop-shadow(0 2px 2px rgba(0,0,0,.12))'}}>{d.emoji}</span>)}
+          {L.zones.filter(z=>z.idx>0).map(z=><div key={'b'+z.idx} style={{position:'absolute',left:'50%',top:z.bottom,transform:'translate(-50%,-50%)',background:'#fff',border:`2px solid ${z.biome.color}`,color:z.biome.dark,borderRadius:999,padding:'5px 13px',fontSize:12,fontWeight:900,whiteSpace:'nowrap',boxShadow:'0 4px 12px rgba(0,0,0,.12)',zIndex:2,pointerEvents:'none'}}>{z.biome.emoji} {z.biome.name}・第 {z.first}–{z.first+MAP_ZONE_SIZE-1} 關</div>)}
+          <div style={{position:'absolute',left:L.start.x,top:L.start.y,transform:'translate(-50%,-50%)',background:'#fff',border:`2px solid ${MAP_BIOMES[0].color}`,color:MAP_BIOMES[0].dark,borderRadius:999,padding:'5px 12px',fontSize:12,fontWeight:900,whiteSpace:'nowrap',boxShadow:'0 4px 12px rgba(0,0,0,.12)',zIndex:2}}>🚩 出發！{MAP_BIOMES[0].emoji} {MAP_BIOMES[0].name}</div>
+          <div style={{position:'absolute',left:L.end.x,top:L.end.y,transform:'translate(-50%,-50%)',background:'rgba(255,255,255,.92)',color:'#64748b',borderRadius:999,padding:'6px 13px',fontSize:11,fontWeight:900,whiteSpace:'nowrap',boxShadow:'0 4px 12px rgba(0,0,0,.08)',zIndex:2}}>☁️ 繼續闖關，會開放更多關卡</div>
+          {L.pts.map(renderNode)}
+        </div>
       </div>
+      {!live&&<div style={{position:'absolute',inset:0,background:'rgba(255,255,255,.72)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:10,zIndex:20}}><div className="spinner"/><div style={{fontSize:13,fontWeight:800,color:'#64748b'}}>地圖載入中…</div></div>}
+      {live&&showLocate&&<button onClick={()=>scrollToCurrent(true)} style={{position:'absolute',right:14,bottom:14,zIndex:15,border:'none',background:'#fff',color:'#f08c00',fontSize:12,fontWeight:900,padding:'9px 13px',borderRadius:999,boxShadow:'0 4px 14px rgba(0,0,0,.18)',cursor:'pointer',fontFamily:'inherit',display:'flex',alignItems:'center',gap:5}}><img src={charSrc} alt="" style={{width:20,height:20,objectFit:'contain'}}/>回到第 {currentStage} 關</button>}
     </div>
     <BottomNav screen="map" onNav={onNav} pc={pc}/>
   </div>);
@@ -1384,13 +1608,15 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
       if(drop.length===0)return;
       setHiddenOpts(new Set(drop));
     }else if(cur.type==='cloze'){
-      const first3=(cur.letterTokens||[]).filter(t=>t.idx<3).sort((a,b)=>a.idx-b.idx).map(t=>t.id);
+      const reveal=Math.min(3,Math.max(1,Math.floor((cur.letterTokens||[]).length/2)));
+      const first3=(cur.letterTokens||[]).filter(t=>t.idx<reveal).sort((a,b)=>a.idx-b.idx).map(t=>t.id);
       if(first3.length===0)return;
       setClozePicked(prev=>[...first3,...prev.filter(id=>!first3.includes(id))]);
     }else if(cur.type==='tense'){
       setHintRevealed(true);
     }else if(cur.type==='order'){
-      const first3=cur.tokens.filter(t=>t.idx<3).sort((a,b)=>a.idx-b.idx).map(t=>t.id);
+      const reveal=Math.min(3,Math.max(1,Math.floor(cur.tokens.length/2)));
+      const first3=cur.tokens.filter(t=>t.idx<reveal).sort((a,b)=>a.idx-b.idx).map(t=>t.id);
       setOrderPicked(prev=>[...first3,...prev.filter(id=>!first3.includes(id))]);
     }else return;
     setHintUsedThisQ(true);
@@ -1448,7 +1674,7 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
           await refreshFb?.();
         }
       }catch(e){console.warn('[Quiz] answerCorrect failed',e);}
-      setScore(s=>s+1);setXp(x=>x+gain);setCombo(nextCombo);
+      setScore(s=>s+1);setXp(x=>x+gain);setCombo(c=>c+1); // banner counts this quiz only (server combo keeps driving EXP)
       setConf(true);setXpMsg(food>0?`+${gain} EXP　🍖 ×${food}！`:`+${gain} EXP`);
       setTimeout(()=>setConf(false),1200);setTimeout(()=>setXpMsg(null),1000);
     }else{
@@ -1580,7 +1806,7 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
         <div style={{textAlign:'center'}}>
           <span style={{fontSize:11,fontWeight:800,color:theme.color,background:`${theme.color}18`,padding:'4px 12px',borderRadius:20,letterSpacing:0.5}}>{theme.icon} {theme.label}</span>
         </div>
-        <div style={{fontSize:12,color:'#aaa',fontWeight:700,textAlign:'center'}}>點下方字母，拼出空格裡的單字。點寵物可先排前 3 個字母。</div>
+        <div style={{fontSize:12,color:'#aaa',fontWeight:700,textAlign:'center'}}>點下方字母，拼出空格裡的單字。點寵物可先排好前面幾個字母。</div>
         <div style={{fontSize:17,fontWeight:700,color:'#1a1a2e',lineHeight:1.8,textAlign:'left',padding:'4px 0'}}>
           <span>{q.before}</span>
           <Blank width={Math.max(86,String(q.correct||'').length*18)} color={locked?(isCorrect?'#4CAF82':'#FF4D6D'):theme.color} filled={locked?q.correct:(pickedText||null)}/>
@@ -1821,7 +2047,8 @@ function RankScreen({uid,studentName,charIdx,stats,onNav,pc,cloudEntries,cloudSt
     let arr=(cloud||[]).map(e=>({
       name:e.name||'(未命名)',
       avgScore:Number(e.avgScore||0),
-      streak:e.streakCur|0,
+      streak:effectiveStreak(e.streakCur,e.lastPlayDate,todayKey),
+      rawStreak:e.streakCur|0,
       streakBest:e.streakBest|0,
       todayQuiz:(e.todayQuizDate===todayKey)?(e.todayQuizCount|0):0,
       level:e.level|0||1,
@@ -1831,9 +2058,9 @@ function RankScreen({uid,studentName,charIdx,stats,onNav,pc,cloudEntries,cloudSt
     }));
     // Inject me locally if not in cloud yet
     if(studentName&&!arr.some(r=>r.isMe)){
-      arr.push({uid:uid||'',name:studentName,avgScore:Number(stats.avgScore||0),streak:stats.streak|0,streakBest:stats.streakBest||stats.streak||0,todayQuiz:stats.todayQuiz|0,level:stats.level|0||1,charIdx,isMe:true});
+      arr.push({uid:uid||'',name:studentName,avgScore:Number(stats.avgScore||0),streak:stats.streak|0,rawStreak:(stats.rawStreak??stats.streak)|0,streakBest:stats.streakBest||stats.streak||0,todayQuiz:stats.todayQuiz|0,level:stats.level|0||1,charIdx,isMe:true});
     }
-    arr=arr.filter(r=>isRankEligible(r.streak,r.todayQuiz,r.level));
+    arr=arr.filter(r=>isRankEligible(r.rawStreak,r.todayQuiz,r.level));
     if(tab==='score'){
       arr.sort((a,b)=>(b.level-a.level)||(b.avgScore-a.avgScore)||(b.streak-a.streak));
     }else{
@@ -1877,7 +2104,7 @@ function RankScreen({uid,studentName,charIdx,stats,onNav,pc,cloudEntries,cloudSt
                   <span style={{fontSize:valSize,fontWeight:900,color:'#fff',lineHeight:1,textShadow:'0 2px 6px rgba(0,0,0,0.22)'}}>{r.streak}<span style={{fontSize:unitSize,marginLeft:2,opacity:0.92}}>天</span></span>
                   <span style={{fontSize:11,fontWeight:800,color:'#fff',opacity:0.92,textShadow:'0 1px 3px rgba(0,0,0,0.18)',whiteSpace:'nowrap'}}>今日{r.todayQuiz|0}題</span>
                 </div>);
-            return(<div key={r.name+pi} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:3}}>
+            return(<div key={(r.uid||r.name)+pi} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:3}}>
               {r.isMe&&<div style={{fontSize:9,fontWeight:900,color:pc,background:`${pc}20`,padding:'2px 6px',borderRadius:10}}>你</div>}
               <img src={CHARACTERS[r.charIdx]?.img||CHARACTERS[0].img} alt="" style={{width:isFirst?50:40,height:isFirst?50:40,objectFit:'contain'}}/>
               <div style={{fontSize:10,fontWeight:900,color:r.isMe?pc:'#555',maxWidth:84,textAlign:'center',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.name} {nameSuffix}</div>
@@ -1897,7 +2124,7 @@ function RankScreen({uid,studentName,charIdx,stats,onNav,pc,cloudEntries,cloudSt
             const rightVal=tab==='score'
               ?(<><span style={{fontSize:10,color:'#aaa',fontWeight:700}}>LV </span>{r.level}</>)
               :(<>{r.streak}<span style={{fontSize:10,color:'#aaa',fontWeight:700}}> 天</span></>);
-            return(<div key={r.name+r.rank} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',background:r.isMe?`${pc}10`:'#fff',borderRadius:16,marginBottom:8,boxShadow:r.isMe?`0 2px 10px ${pc}22`:'0 1px 6px rgba(0,0,0,0.04)',border:r.isMe?`1.5px solid ${pc}33`:'1.5px solid transparent'}}>
+            return(<div key={(r.uid||r.name)+r.rank} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',background:r.isMe?`${pc}10`:'#fff',borderRadius:16,marginBottom:8,boxShadow:r.isMe?`0 2px 10px ${pc}22`:'0 1px 6px rgba(0,0,0,0.04)',border:r.isMe?`1.5px solid ${pc}33`:'1.5px solid transparent'}}>
               <div style={{width:26,textAlign:'center',fontSize:13,fontWeight:900,color:'#ddd'}}>{r.rank}</div>
               <img src={CHARACTERS[r.charIdx]?.img||CHARACTERS[0].img} alt="" style={{width:36,height:36,objectFit:'contain'}}/>
               <div style={{flex:1,minWidth:0}}>
@@ -1973,7 +2200,8 @@ function App(){
   const profileTodayCount=fb?.profile?.todayQuizCount??stats.todayQuiz??0;
   const displayStats={
     ...stats,
-    streak:fb?.profile?.streakCur??stats.streak??0,
+    streak:fb?.profile?effectiveStreak(fb.profile.streakCur,fb.profile.lastPlayDate,today):(stats.streak??0),
+    rawStreak:fb?.profile?.streakCur??stats.streak??0,
     best:fb?.profile?.bestScore??stats.best??0,
     avgScore:fb?.profile?.avgScore??stats.avgScore??0,
     totalGames:fb?.profile?.totalGames??stats.totalGames??0,
@@ -2013,14 +2241,14 @@ function App(){
     setCloudStatus('loading');
     try{
       const todayKey=taipeiDateKey();
-      const best=await cloudRunQuery('avgScore',80);
+      const best=await cloudRunQuery('avgScore',300);
       const eligibleBest=best.filter(e=>isRankEligible(e.streakCur,e.todayQuizDate===todayKey?(e.todayQuizCount|0):0,e.level||1));
       eligibleBest.sort((a,b)=>(Number(b.avgScore||0))-(Number(a.avgScore||0))||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
       setCloudEntries(eligibleBest);
       try{
-        const streak=await cloudRunQuery('streakCur',80);
+        const streak=await cloudRunQuery('streakCur',300);
         const eligibleStreak=streak.filter(e=>isRankEligible(e.streakCur,e.todayQuizDate===todayKey?(e.todayQuizCount|0):0,e.level||1));
-        eligibleStreak.sort((a,b)=>(b.streakCur||0)-(a.streakCur||0)||(Number(b.avgScore||0)-Number(a.avgScore||0)));
+        eligibleStreak.sort((a,b)=>effectiveStreak(b.streakCur,b.lastPlayDate,todayKey)-effectiveStreak(a.streakCur,a.lastPlayDate,todayKey)||(Number(b.avgScore||0)-Number(a.avgScore||0)));
         setCloudStreakEntries(eligibleStreak);
       }catch{setCloudStreakEntries([]);}
       setCloudStatus('ok');
@@ -2167,7 +2395,7 @@ function App(){
       setScreen('home');
     }} onBack={()=>setScreen('home')} pc={pc}/>}
     {screen==='flash'&&<FlashScreen charSrc={charSrc} flashAll={quizPool} knownWords={fb?.profile?.knownWords||[]} refreshFb={refreshFb} onNav={nav} pc={pc} voiceGender={fb?.pet?.voiceGender==='male'?'male':'female'}/>}
-    {screen==='map'&&<MapScreen profile={fb?.profile||displayStats} uid={fb?.uid} studentName={studentName} charSrc={charSrc} pc={pc} onNav={nav} cloudEntries={cloudEntries} stageRecords={stageRecords} onRefreshMap={()=>{refreshLeaderboard();refreshMapStages();}} onStartStage={q=>{setActiveQuest(q);setResult(null);setQuizAnswered(0);setScreen('quiz');}}/>}
+    {screen==='map'&&<MapScreen ready={!!fb?.ready} profile={fb?.profile||displayStats} uid={fb?.uid} studentName={studentName} charSrc={charSrc} pc={pc} onNav={nav} cloudEntries={cloudEntries} stageRecords={stageRecords} onRefreshMap={()=>{refreshLeaderboard();refreshMapStages();}} onStartStage={q=>{setActiveQuest(q);setResult(null);setQuizAnswered(0);setScreen('quiz');}}/>}
     {screen==='quiz'&&<QuizScreen charSrc={charSrc} charName={charName} quizPool={quizPool} knownWords={fb?.profile?.knownWords||[]} onFinish={handleFinish} onNav={nav} onAnsweredChange={setQuizAnswered} pc={pc} refreshFb={refreshFb} voiceGender={fb?.pet?.voiceGender==='male'?'male':'female'} quest={activeQuest}/>}
     {screen==='result'&&result&&<ResultScreen {...result} charSrc={charSrc} charName={charName} onRetry={()=>setScreen('map')} onHome={()=>setScreen('home')} pc={pc}/>}
     {screen==='rank'&&<RankScreen uid={fb?.uid} studentName={studentName} charIdx={charIdx} stats={displayStats} onNav={nav} pc={pc} cloudEntries={cloudEntries} cloudStreakEntries={cloudStreakEntries} cloudStatus={cloudStatus} onRefresh={refreshLeaderboard}/>}
@@ -2225,7 +2453,11 @@ const SEED_PETS = [
 
 const SEED_PET_MAP = Object.fromEntries(SEED_PETS.map(p => [p.id, p]));
 function isEnglishClassroomDoc(docSnap) {
-  return !String(docSnap?.id || '').startsWith('jpN4_') && docSnap?.data()?.classroom !== 'jp-n4';
+  // Japanese classrooms (jp-n3 / jp-n4 …) write into the same collections with a jpNx_ id prefix and a classroom
+  // field; CLAW ENG docs have neither. Only plain English docs may show up here.
+  if (/^jpN\d+_/i.test(String(docSnap?.id || ''))) return false;
+  const room = String(docSnap?.data?.()?.classroom || '').trim();
+  return !room || /^(en|eng|claw-?eng)$/i.test(room);
 }
 function isEnglishPetDoc(docSnap) {
   return isEnglishClassroomDoc(docSnap) && Object.prototype.hasOwnProperty.call(SEED_PET_MAP, docSnap.id);
@@ -2560,6 +2792,7 @@ async function feedMyPet(uid) {
       tx.update(userRef, { currentPetId: null, updatedAt: now });
       throw new Error('pet-starved');
     }
+    if (curHp >= 100) throw new Error('pet-full');
     const newHp = Math.min(100, curHp + 50);
     const newFood = (user.foodCount || 0) - 1;
     tx.update(petRef, { hp: newHp, status: 'owned', lastHpUpdate: now, updatedAt: now });

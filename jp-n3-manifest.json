@@ -1,0 +1,27 @@
+{
+  "id": "./jp-n3-review.html",
+  "name": "CLAW JP N3 日語小教室",
+  "short_name": "CLAW JP N3",
+  "description": "CLAW JP N3 日語單字小教室",
+  "lang": "zh-TW",
+  "start_url": "./jp-n3-review.html",
+  "scope": "./jp-n3-review.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#61c2ff",
+  "icons": [
+    {
+      "src": "jp-n3-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "jp-n3-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
