@@ -541,8 +541,8 @@ function isBossStage(stage){return stage>0&&stage%BOSS_EVERY===0;}
 function mapZoneIndex(stage){return Math.floor((normalizeMapStage(stage)-1)/MAP_ZONE_SIZE);}
 function biomeForStage(stage){return MAP_BIOMES[mapZoneIndex(stage)%MAP_BIOMES.length];}
 function stageDocId(stage){return `stage_${String(stage).padStart(3,'0')}`;}
-function getPlayerMapStage(profile){return Math.max(1,Number(profile?.mapStage||profile?.level||1));}
-function getEntryMapStage(entry){return Math.max(1,Number(entry?.mapStage||entry?.level||1));}
+function getPlayerMapStage(profile){return normalizeMapStage(profile?.mapStage||profile?.level||1);}
+function getEntryMapStage(entry){return normalizeMapStage(entry?.mapStage||entry?.level||1);}
 function defaultBossAvgSec(stage){return Math.max(30,50-Math.floor((Math.max(1,stage)-1)/5)*5);}
 const MAP_FOOD_BONUS=3;
 function isFoodBonusStage(stage){const n=normalizeMapStage(stage);return n>=4&&(n-4)%BOSS_EVERY===0;}
@@ -557,7 +557,7 @@ function stagePass(score,total,run){
   return clearScore>=target;
 }
 function formatSec(sec){const n=Number(sec||0);return n>0?`${n.toFixed(1)}秒`:'--';}
-function mapStarsForScore(score,total=15){const st=Number(score||0);if(st>=15)return 3;if(st>=6)return 2;if(st>=1)return 1;return 0;}
+function mapStarsForScore(score,total=15){const st=Number(score||0),n=Math.max(1,Number(total||15));if(st>=n)return 3;if(st>=Math.ceil(n*0.4))return 2;if(st>=1)return 1;return 0;}
 
 /* Map layout: one winding road, stage 1 at the bottom. Pixel coordinates so nothing gets stretched. */
 const MAP_STEP=86,MAP_BOSS_GAP=22,MAP_ZONE_GAP=74,MAP_PAD_TOP=150,MAP_PAD_BOTTOM=128;
@@ -1376,7 +1376,7 @@ function FlashScreen({charSrc,flashAll,knownWords,refreshFb,onNav,pc,voiceGender
 
 
 /* ══ MAP QUEST ═══════════════════════════════════════════ */
-function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudEntries,stageRecords,onRefreshMap,ready=true}){
+function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudEntries,stageRecords,onRefreshMap,ready=true,patternInfo=null}){
   const scrollRef=useRef(null);
   const boardRef=useRef(null);
   const [boardW,setBoardW]=useState(362);
@@ -1427,11 +1427,12 @@ function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudE
   const nextBoss=Math.ceil(currentStage/BOSS_EVERY)*BOSS_EVERY;
   const subtitle=onBoss?`第 ${currentStage} 關・👑 魔王關！`:`第 ${currentStage} 關・再 ${nextBoss-currentStage} 關遇到魔王`;
 
+  const nextStation=(()=>{let s=normalizeMapStage(currentStage);for(let i=0;i<MAP_ZONE_SIZE&&!isPatternStation(s);i++)s++;return s;})();
   const startStage=(stage,boss,biome,rec)=>{
     const bossClearSec=defaultBossAvgSec(stage);
     const bossChallengeSec=Number(rec.bestBossAvgSec||rec.bossAvgSec||rec.firstClearerAvgSec||bossClearSec);
     const bossName=rec.firstClearerName||rec.bossName||'等你成為首位通關者';
-    onStartStage({stage,isBoss:boss,biome,bossName,bossClearSec,bossChallengeSec});
+    onStartStage({stage,isBoss:boss,isStation:!boss&&isPatternStation(stage),biome,bossName,bossClearSec,bossChallengeSec});
   };
   const avatarSrc=(id)=>{if(!id)return null;const idx=petIdxFromId(id)??avatarIdxFromId(id);return CHARACTERS[idx]?.img||CHARACTERS[0].img;};
 
@@ -1444,26 +1445,30 @@ function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudE
     const size=boss?68:current?62:54;
     const roomy=p.x<L.w/2?'left':'right';      // side with more space (chip anchors to the node's far edge)
     const food=isFoodBonusStage(stage);
+    const station=!boss&&isPatternStation(stage);
+    const stationPat=station?(KID_PATTERN_MAP[(patternInfo?.at||{})[stage]]||(stage===nextStation?patternInfo?.next:null)):null;
     const firstSrc=boss?avatarSrc(rec.firstClearerAvatarId||rec.bossAvatarId):null;
     let bg,edge,fg;
     if(current){bg='linear-gradient(180deg,#ffe27a,#ffb703)';edge='#d48806';fg='#fff';}
     else if(done){bg=`linear-gradient(180deg,${biome.color},${biome.dark})`;edge=biome.dark;fg='#fff';}
     else if(boss){bg='linear-gradient(180deg,#c4b5fd,#8b5cf6)';edge='#6d28d9';fg='#fff';}
+    else if(station){bg='linear-gradient(180deg,#5eead4,#0d9488)';edge='#0f766e';fg='#fff';}
     else{bg='linear-gradient(180deg,#f1f5f9,#dbe3ec)';edge='#c3cfdc';fg='#94a3b8';}
     const sideAnchor=(side,extra={})=>({position:'absolute',top:'50%',transform:'translateY(-50%)',[side==='left'?'left':'right']:size/2+8,...extra});
     return(<div key={stage} style={{position:'absolute',left:p.x,top:p.y,width:0,height:0,zIndex:current?9:locked?3:5}}>
       {current&&<span style={{position:'absolute',left:-size/2,top:-size/2,width:size,height:size,borderRadius:'50%',border:'3px solid rgba(255,183,3,.6)',animation:'mapPulse 1.7s ease-out infinite',pointerEvents:'none'}}/>}
-      <button className="map-node" aria-label={`第 ${stage} 關${boss?'（魔王）':''}`} disabled={locked||!live} onClick={()=>startStage(stage,boss,biome,rec)}
+      <button className="map-node" aria-label={`第 ${stage} 關${boss?'（魔王）':station?'（句型站）':''}`} disabled={locked||!live} onClick={()=>startStage(stage,boss,biome,rec)}
         style={{position:'absolute',left:-size/2,top:-size/2,width:size,height:size,borderRadius:'50%',border:`3px solid ${locked&&!boss?'#fff':'rgba(255,255,255,.95)'}`,background:bg,boxShadow:`0 5px 0 ${edge},0 9px 16px rgba(15,23,42,.18)`,cursor:locked?'default':'pointer',padding:0,fontFamily:'inherit',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1,opacity:locked&&boss?0.82:1}}>
         {boss&&<span style={{fontSize:15,marginTop:-2,marginBottom:1,filter:locked?'grayscale(.35)':'none'}}>👑</span>}
+        {station&&<span style={{fontSize:13,marginTop:-2,marginBottom:1}}>💬</span>}
         <span style={{fontSize:boss?17:current?21:18,fontWeight:900,color:fg,textShadow:fg==='#fff'?'0 1px 2px rgba(0,0,0,.25)':'none'}}>{stage}</span>
-        {locked&&!boss&&<span style={{position:'absolute',right:-4,bottom:-4,fontSize:12}}>🔒</span>}
+        {locked&&!boss&&!station&&<span style={{position:'absolute',right:-4,bottom:-4,fontSize:12}}>🔒</span>}
       </button>
       {current&&<img src={charSrc} alt="目前寵物" style={{position:'absolute',left:0,bottom:size/2-10,width:48,height:48,objectFit:'contain',filter:'drop-shadow(0 4px 4px rgba(0,0,0,.25))',animation:'petHop 1.6s ease-in-out infinite',pointerEvents:'none',zIndex:2}}/>}
       {current&&live&&<button onClick={()=>startStage(stage,boss,biome,rec)} style={{position:'absolute',left:0,top:size/2+9,transform:'translateX(-50%)',border:'none',background:'#fff',color:'#f08c00',fontSize:12,fontWeight:900,padding:'4px 10px',borderRadius:999,boxShadow:'0 3px 10px rgba(0,0,0,.14)',whiteSpace:'nowrap',cursor:'pointer',fontFamily:'inherit'}}>▶ 開始</button>}
       {done&&<div style={{position:'absolute',left:0,top:size/2+5,transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:13,lineHeight:1,letterSpacing:-1,pointerEvents:'none'}}>{[0,1,2].map(i=><span key={i} style={{color:i<stars?'#ffc21a':'#ffffff',textShadow:i<stars?'0 1px 0 #c2410c,0 0 3px rgba(255,255,255,.9)':'0 0 1px #94a3b8,0 1px 1px #94a3b8'}}>★</span>)}</div>}
       {food&&<div title={`通過第 ${stage} 關得到肉塊 ×${MAP_FOOD_BONUS}`} style={{position:'absolute',left:size/2-16,top:-size/2-10,display:'flex',alignItems:'center',gap:1,background:'#fff',borderRadius:999,padding:'2px 6px 2px 3px',boxShadow:'0 2px 6px rgba(0,0,0,.15)',fontSize:10,fontWeight:900,color:'#ea580c',opacity:done?0.55:1,pointerEvents:'none',whiteSpace:'nowrap'}}><span style={{fontSize:13}}>🍖</span>{done?'✓':`+${MAP_FOOD_BONUS}`}</div>}
-      {(boss||people.length>0)&&<div style={sideAnchor(roomy,{display:'flex',flexDirection:'column',alignItems:roomy==='left'?'flex-start':'flex-end',gap:4,pointerEvents:'none',zIndex:1})}>
+      {(boss||station||people.length>0)&&<div style={sideAnchor(roomy,{display:'flex',flexDirection:'column',alignItems:roomy==='left'?'flex-start':'flex-end',gap:4,pointerEvents:'none',zIndex:1})}>
         {people.length>0&&<div style={{display:'flex',alignItems:'center'}}>
           {people.slice(0,2).map((e,i)=><img key={(e.uid||e.name||'')+i} src={avatarSrc(e.avatarId)} title={e.name||'玩家'} alt={e.name||'玩家'} style={{width:30,height:30,objectFit:'contain',background:'#fff',borderRadius:'50%',border:'2px solid #fff',boxShadow:'0 2px 6px rgba(0,0,0,.18)',marginLeft:i?-10:0}}/>)}
           {people.length>2&&<span style={{marginLeft:-6,fontSize:10,fontWeight:900,color:'#475569',background:'#fff',borderRadius:999,padding:'2px 5px',boxShadow:'0 2px 6px rgba(0,0,0,.15)'}}>+{people.length-2}</span>}
@@ -1472,6 +1477,10 @@ function MapScreen({profile,uid,studentName,charSrc,pc,onNav,onStartStage,cloudE
           <div style={{color:done?biome.dark:'#7c3aed'}}>{done?'魔王已打倒':'魔王關'}</div>
           <div style={{color:'#64748b',fontWeight:800}}>⏱ 每題 {defaultBossAvgSec(stage)} 秒</div>
           {rec.firstClearerName&&<div style={{display:'flex',alignItems:'center',gap:3,color:'#f43f5e',maxWidth:96,overflow:'hidden'}}>{firstSrc&&<img src={firstSrc} alt="" style={{width:16,height:16,objectFit:'contain'}}/>}<span style={{overflow:'hidden',textOverflow:'ellipsis'}}>首通 {rec.firstClearerName}</span></div>}
+        </div>}
+        {station&&<div style={{background:'#fff',borderRadius:12,padding:'5px 8px',boxShadow:'0 3px 10px rgba(0,0,0,.12)',border:'1.5px solid #99f6e4',fontSize:10,fontWeight:900,color:'#0f766e',lineHeight:1.35,whiteSpace:'nowrap',maxWidth:132,overflow:'hidden'}}>
+          <div>💬 句型站</div>
+          <div style={{color:'#334155',overflow:'hidden',textOverflow:'ellipsis'}}>{stationPat?stationPat.label:patternInfo?.next?(done?'點我學新句型':'學一個新句型'):'複習學過的句型'}</div>
         </div>}
       </div>}
     </div>);
@@ -1535,10 +1544,10 @@ function Blank({width=78,color='#555',filled}){
   return(<span style={{display:'inline-block',minWidth:width,padding:'0 6px',margin:'0 4px',borderBottom:`2px solid ${color}`,textAlign:'center',fontWeight:900,color:filled?color:'transparent',verticalAlign:'baseline',lineHeight:1.2,letterSpacing:1,fontFamily:filled?'monospace':'inherit'}}>{filled||'＿'}</span>);
 }
 
-function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnsweredChange,pc,refreshFb,voiceGender='female',quest=null}){
+function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnsweredChange,pc,refreshFb,voiceGender='female',quest=null,reviewPatterns=[]}){
   const TOTAL=Math.min(15,quizPool.length);
   const knownSet=useMemo(()=>new Set(knownWords||[]),[knownWords]);
-  const [questions]=useState(()=>buildQuizItems(quizPool,TOTAL,knownSet));
+  const [questions]=useState(()=>mixPatternReview(buildQuizItems(quizPool,TOTAL,knownSet),patternReviewItems(reviewPatterns,2)));
   const HINT_BUDGET=3;
   const [idx,setIdx]=useState(0);
   const [selected,setSel]=useState(null);   // for zh2en/tense: chosen option string
@@ -1558,6 +1567,8 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
   const [hintUsedThisQ,setHintUsedThisQ]=useState(false); // per-question lock — only 1 hint debit per question
   const [hintFx,setHintFx]=useState(0);
   const answeredRef=useRef(0);
+  const aliveRef=useRef(true);
+  useEffect(()=>()=>{aliveRef.current=false;},[]);
   const dragTokenRef=useRef(null);
   const questionStartRef=useRef(Date.now());
   const answerTimesRef=useRef([]);
@@ -1699,6 +1710,7 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
     // For cloze we linger a bit longer so kids can read the correct answer
     const delay=(q.type==='cloze'||q.type==='tense'||q.type==='order')?1700:1100;
     setTimeout(()=>{
+      if(!aliveRef.current)return;   // left the quiz (answers discarded) before this answer finished saving
       setSel(null);setClozePicked([]);setClozeResult(null);setOrderPicked([]);setOrderResult(null);
       if(idx+1>=TOTAL){
         const times=answerTimesRef.current;
@@ -1774,7 +1786,7 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
   // ─ Render question card per type ─
   const giveUpBtn=(!selected&&!clozeResult&&!orderResult)?(
     <div style={{textAlign:'center',paddingTop:6,paddingBottom:4}}>
-      <button onClick={giveUp} style={{padding:'7px 16px',borderRadius:14,border:'none',background:'linear-gradient(135deg,#fb7185,#fb7185cc)',fontSize:11,fontWeight:900,color:'#fff',cursor:'pointer',fontFamily:'inherit',boxShadow:'0 3px 10px rgba(251,113,133,0.30)'}}>放棄此題（進未熟練）</button>
+      <button onClick={giveUp} style={{padding:'7px 16px',borderRadius:14,border:'none',background:'linear-gradient(135deg,#fb7185,#fb7185cc)',fontSize:11,fontWeight:900,color:'#fff',cursor:'pointer',fontFamily:'inherit',boxShadow:'0 3px 10px rgba(251,113,133,0.30)'}}>{questions[idx]?.isPattern?'放棄此題':'放棄此題（進未熟練）'}</button>
     </div>
   ):null;
 
@@ -1887,7 +1899,7 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
       <div style={{background:'#fff',borderRadius:22,padding:'16px 18px',boxShadow:'0 4px 18px rgba(0,0,0,0.07)',marginBottom:12,flexShrink:0,animation:shaking?'shake 0.4s ease-in-out':'pop 0.2s ease-out',display:'flex',flexDirection:'column',gap:10,position:'relative',overflow:'hidden'}}>
         <div style={{position:'absolute',top:0,left:0,right:0,height:3,background:`linear-gradient(90deg,${theme.color},${theme.color}44)`}}/>
         <div style={{textAlign:'center'}}>
-          <span style={{fontSize:11,fontWeight:800,color:theme.color,background:`${theme.color}18`,padding:'4px 12px',borderRadius:20,letterSpacing:0.5}}>{theme.icon} {theme.label}</span>
+          <span style={{fontSize:11,fontWeight:800,color:q.isPattern?'#0d9488':theme.color,background:`${q.isPattern?'#0d9488':theme.color}18`,padding:'4px 12px',borderRadius:20,letterSpacing:0.5}}>{q.isPattern?`💬 句型複習｜${q.patternLabel}`:`${theme.icon} ${theme.label}`}</span>
         </div>
         {q.zh2&&<div style={QUIZ_ZH_SENTENCE_STYLE}>「{q.zh2}」</div>}
         <div onDragOver={e=>e.preventDefault()} onDrop={dropOnAnswer} style={{minHeight:78,border:`2px dashed ${locked?(isCorrect?'#4CAF82':'#FF4D6D'):theme.color}`,background:locked?(isCorrect?'#e9f8ef':'#ffeef0'):`${theme.color}0f`,borderRadius:18,padding:10,display:'flex',flexWrap:'wrap',alignContent:'flex-start',gap:7,transition:'all 0.2s'}}>
@@ -2028,8 +2040,9 @@ function ResultScreen({score,xp,total,questRun,charSrc,charName,onRetry,onHome,p
       {questRun&&<div style={{width:'100%',background:questRun.passed?'#ecfdf5':'#fff7ed',borderRadius:18,padding:'14px 18px',display:'flex',alignItems:'center',gap:12,border:`1.5px solid ${questRun.passed?'#86efac':'#fed7aa'}`}}>
         <span style={{fontSize:24}}>{questRun.passed?'🗺️':'👑'}</span>
         <div style={{fontSize:12,color:questRun.passed?'#166534':'#9a3412',fontWeight:800,lineHeight:1.55}}>
-          {questRun.passed?`第 ${questRun.stage} 關通過！地圖已前進到第 ${Math.max(1,Number(questRun.mapStage||((questRun.stage||1)+1)))} 關。`:questFailText}
+          {questRun.passed?`第 ${questRun.stage} 關通過！地圖已前進到第 ${Math.max(1,Number(questRun.mapStage||((questRun.stage||1)+1)))} 關。`:(questRun.patternLabel?`句型站要答對 ${questTarget} 題才能過站。`:questFailText)}
           {questRun.rewardFood>0&&<div style={{marginTop:3}}>路上撿到肉塊 🍖 ×{questRun.rewardFood}！</div>}
+          {questRun.patternLabel&&<div style={{marginTop:3}}>{questRun.passed?`💬 學會句型：${questRun.patternLabel}（${questRun.patternTitle}）`:`💬 再試一次就能學會：${questRun.patternLabel}`}</div>}
           {questRun.isBoss&&<div style={{marginTop:3}}>通關血條 {questClearScore}/{questTarget}，限時答對 {questRun.clearWins||0}/{questTarget}，平均答題 {formatSec(questRun.avgSec)}。</div>}
         </div>
       </div>}
@@ -2167,6 +2180,259 @@ function ConfirmExitQuizModal({onYes,onNo}){
   </div>);
 }
 
+/* ══ 句型站（Pattern 10 兒童版）══════════════════════════ */
+// Ten sentence patterns adapted from Mark's Pattern 10 app for kids (tap instead of type). Each map zone's stage 3
+// (3, 13, 23 …) is a pattern station that teaches the player's next pattern. Substitution frames use words from the
+// class word list; every frame lists its own wrong options so no option is also a correct sentence.
+const KID_PATTERNS=[
+  {id:'K01',src:'P12',title:'想要／點餐',label:"I'd like …, please.",template:"I'd like ___, please.",explain:"想要東西（像點餐），用 I'd like…，比 I want… 更有禮貌。I'd 就是 I would。",
+   mother:{en:"I'd like a hamburger, please.",zh:'我想要一個漢堡，謝謝。'},
+   sentences:[{en:"I'd like some water, please.",zh:'我想要一些水，謝謝。'},{en:"I'd like an apple, please.",zh:'我想要一顆蘋果，謝謝。'},{en:"I'd like a cup of tea, please.",zh:'我想要一杯茶，謝謝。'},{en:"I'd like some bread, please.",zh:'我想要一些麵包，謝謝。'}],
+   frames:[{en:"I'd like a ___, please.",zh:'我想要一個漢堡，謝謝。',ans:'hamburger',opts:['pizza','doughnut']},{en:"I'd like a ___, please.",zh:'我想要一個披薩，謝謝。',ans:'pizza',opts:['cake','hamburger']},{en:"I'd like a ___, please.",zh:'我想要一個甜甜圈，謝謝。',ans:'doughnut',opts:['pizza','cake']},{en:"I'd like some ___, please.",zh:'我想要一些牛奶，謝謝。',ans:'milk',opts:['soup','rice']},{en:"I'd like some ___, please.",zh:'我想要一些湯，謝謝。',ans:'soup',opts:['milk','bread']},{en:"I'd like some ___, please.",zh:'我想要一些水果，謝謝。',ans:'fruit',opts:['water','rice']},{en:"I'd like a cup of ___, please.",zh:'我想要一杯咖啡，謝謝。',ans:'coffee',opts:['rice','bread']}]},
+  {id:'K02',src:'P11',title:'禮貌請求',label:'Could you …, please?',template:'Could you ___, please?',explain:'請別人幫忙，用 Could you ＋動詞原形，句尾加 please，聽起來很客氣。',
+   mother:{en:'Could you open the window, please?',zh:'可以請你打開窗戶嗎？'},
+   sentences:[{en:'Could you close the door, please?',zh:'可以請你關門嗎？'},{en:'Could you help me, please?',zh:'可以請你幫我一下嗎？'},{en:'Could you say that again, please?',zh:'可以請你再說一次嗎？'},{en:'Could you wait for me, please?',zh:'可以請你等我一下嗎？'}],
+   frames:[{en:'Could you ___ the window, please?',zh:'可以請你打開窗戶嗎？',ans:'open',opts:['close','wait']},{en:'Could you ___ the door, please?',zh:'可以請你關門嗎？',ans:'close',opts:['open','say']},{en:'Could you ___ me, please?',zh:'可以請你幫我嗎？',ans:'help',opts:['pass','wait']},{en:'Could you ___ for me, please?',zh:'可以請你等我嗎？',ans:'wait',opts:['help','say']},{en:'Could you ___ that again, please?',zh:'可以請你再說一次嗎？',ans:'say',opts:['open','pass']},{en:'Could you ___ me the salt, please?',zh:'可以請你把鹽遞給我嗎？',ans:'pass',opts:['open','wait']},{en:'Could you ___ more slowly, please?',zh:'可以請你說慢一點嗎？',ans:'speak',opts:['open','help']},{en:'Could you ___ me your pencil, please?',zh:'可以請你借我鉛筆嗎？',ans:'lend',opts:['open','say']}]},
+  {id:'K03',src:'P13',title:'必須',label:'I have to …',template:'I have to ___.',explain:'說「我必須、我得要」做某件事，用 I have to ＋動詞原形。',
+   mother:{en:'I have to do my homework.',zh:'我必須寫功課。'},
+   sentences:[{en:'I have to go to school.',zh:'我得去上學。'},{en:'I have to wash my hands.',zh:'我必須洗手。'},{en:'I have to wake up early.',zh:'我得早點起床。'},{en:'I have to take a bath now.',zh:'我現在得去洗澡了。'}],
+   frames:[{en:'I have to ___ my hands before dinner.',zh:'晚餐前我必須洗手。',ans:'wash',opts:['study','return']},{en:'I have to ___ to school now.',zh:'我現在得去上學了。',ans:'go',opts:['wash','finish']},{en:'I have to ___ for the test.',zh:'我必須為考試讀書。',ans:'study',opts:['wash','return']},{en:'I have to ___ the piano every day.',zh:'我每天都必須練鋼琴。',ans:'practice',opts:['return','go']},{en:'I have to ___ this book to the library.',zh:'我得把這本書還給圖書館。',ans:'return',opts:['wash','practice']},{en:'I have to ___ a letter to Grandma.',zh:'我得寫一封信給奶奶。',ans:'write',opts:['wash','go']},{en:'I have to ___ my homework first.',zh:'我必須先完成功課。',ans:'finish',opts:['wash','go']}]},
+  {id:'K04',src:'P14',title:'計畫',label:"I'm going to …",template:"I'm going to ___.",explain:"說已經計畫好、等一下或將來要做的事，用 I'm going to ＋動詞原形。",
+   mother:{en:"I'm going to visit my grandma this weekend.",zh:'這個週末我要去看奶奶。'},
+   sentences:[{en:"I'm going to play basketball after school.",zh:'放學後我要去打籃球。'},{en:"I'm going to ride my bike tomorrow.",zh:'明天我要騎腳踏車。'},{en:"We're going to swim in the pool.",zh:'我們要去游泳池游泳。'},{en:"I'm going to buy a new pencil.",zh:'我要買一枝新鉛筆。'}],
+   frames:[{en:"I'm going to ___ my bike tomorrow.",zh:'明天我要騎腳踏車。',ans:'ride',opts:['sing','climb']},{en:"I'm going to ___ a picture of my cat.",zh:'我要幫我的貓畫一張圖。',ans:'draw',opts:['swim','fly']},{en:"I'm going to ___ a song for Mom.",zh:'我要唱一首歌給媽媽聽。',ans:'sing',opts:['climb','ride']},{en:"I'm going to ___ in the pool.",zh:'我要在游泳池游泳。',ans:'swim',opts:['draw','fly']},{en:"I'm going to ___ the mountain this weekend.",zh:'這個週末我要去爬山。',ans:'climb',opts:['sing','draw']},{en:"I'm going to ___ a kite in the park.",zh:'我要在公園放風箏。',ans:'fly',opts:['swim','sing']},{en:"I'm going to ___ my grandma on Sunday.",zh:'星期天我要去看奶奶。',ans:'visit',opts:['fly','swim']}]},
+  {id:'K05',src:'P17',title:'問附近有沒有',label:'Is there a … near here?',template:'Is there a ___ near here?',explain:'想問「這附近有沒有…」，用 Is there a ＋地方＋near here?',
+   mother:{en:'Is there a bank near here?',zh:'這附近有銀行嗎？'},
+   sentences:[{en:'Is there a park near here?',zh:'這附近有公園嗎？'},{en:'Is there a hospital near here?',zh:'這附近有醫院嗎？'},{en:'Is there a bookstore near here?',zh:'這附近有書店嗎？'},{en:'Is there a zoo near here?',zh:'這附近有動物園嗎？'}],
+   frames:[{en:'Is there a ___ near here?',zh:'這附近有醫院嗎？',ans:'hospital',opts:['bank','zoo']},{en:'Is there a ___ near here?',zh:'這附近有銀行嗎？',ans:'bank',opts:['park','hotel']},{en:'Is there a ___ near here?',zh:'這附近有公園嗎？',ans:'park',opts:['bank','church']},{en:'Is there a ___ near here?',zh:'這附近有動物園嗎？',ans:'zoo',opts:['school','station']},{en:'Is there a ___ near here?',zh:'這附近有圖書館嗎？',ans:'library',opts:['hotel','zoo']},{en:'Is there a ___ near here?',zh:'這附近有車站嗎？',ans:'station',opts:['church','park']},{en:'Is there a ___ near here?',zh:'這附近有飯店嗎？',ans:'hotel',opts:['library','hospital']},{en:'Is there a ___ near here?',zh:'這附近有書店嗎？',ans:'bookstore',opts:['hospital','station']}]},
+  {id:'K06',src:'P15',title:'道謝',label:'Thank you for …ing.',template:'Thank you for ___ing.',explain:'謝謝別人做了某件事，用 Thank you for ＋動詞-ing。for 後面的動詞要加 -ing。',ing:true,
+   mother:{en:'Thank you for helping me.',zh:'謝謝你幫我。'},
+   sentences:[{en:'Thank you for coming.',zh:'謝謝你來。'},{en:'Thank you for waiting for me.',zh:'謝謝你等我。'},{en:'Thank you for calling me.',zh:'謝謝你打電話給我。'},{en:'Thank you for inviting me.',zh:'謝謝你邀請我。'}],
+   frames:[{en:'Thank you for ___ me.',zh:'謝謝你幫我。',ans:'help',opts:['call','invite']},{en:'Thank you for ___ me.',zh:'謝謝你打電話給我。',ans:'call',opts:['help','teach']},{en:'Thank you for ___ me.',zh:'謝謝你邀請我。',ans:'invite',opts:['help','call']},{en:'Thank you for ___ me English.',zh:'謝謝你教我英文。',ans:'teach',opts:['call','invite']},{en:'Thank you for ___ for me.',zh:'謝謝你等我。',ans:'wait',opts:['help','listen']},{en:'Thank you for ___ to me.',zh:'謝謝你聽我說。',ans:'listen',opts:['wait','come']},{en:'Thank you for ___ your cake with me.',zh:'謝謝你跟我分享蛋糕。',ans:'share',opts:['lend','help']},{en:'Thank you for ___ me your umbrella.',zh:'謝謝你借我雨傘。',ans:'lend',opts:['share','call']}]},
+  {id:'K07',src:'P16',title:'提議',label:'How about …ing?',template:'How about ___ing?',explain:'想提議「…怎麼樣？」，用 How about ＋動詞-ing？about 後面的動詞要加 -ing。',ing:true,
+   mother:{en:'How about going to the park?',zh:'去公園怎麼樣？'},
+   sentences:[{en:'How about playing soccer after school?',zh:'放學後去踢足球怎麼樣？'},{en:'How about having a picnic?',zh:'去野餐怎麼樣？'},{en:'How about taking a walk?',zh:'去散散步怎麼樣？'},{en:'How about singing a song together?',zh:'一起唱首歌怎麼樣？'}],
+   frames:[{en:'How about ___ to the zoo?',zh:'去動物園怎麼樣？',ans:'go',opts:['read','draw']},{en:'How about ___ a picnic in the park?',zh:'在公園野餐怎麼樣？',ans:'have',opts:['swim','read']},{en:'How about ___ a picture together?',zh:'一起畫一張圖怎麼樣？',ans:'draw',opts:['swim','go']},{en:'How about ___ in the river?',zh:'去河裡游泳怎麼樣？',ans:'swim',opts:['draw','read']},{en:'How about ___ our bikes?',zh:'一起騎腳踏車怎麼樣？',ans:'ride',opts:['sing','read']},{en:'How about ___ a story?',zh:'讀一個故事怎麼樣？',ans:'read',opts:['swim','ride']},{en:'How about ___ soccer after school?',zh:'放學後去踢足球怎麼樣？',ans:'play',opts:['read','draw']},{en:'How about ___ a song together?',zh:'一起唱首歌怎麼樣？',ans:'sing',opts:['ride','swim']}]},
+  {id:'K08',src:'P18',title:'比較',label:'… is bigger than …',template:'A is ___er than B.',explain:'比較兩樣東西，用「形容詞加 -er ＋ than」：bigger than＝比…大。',
+   mother:{en:'An elephant is bigger than a dog.',zh:'大象比狗大。'},
+   sentences:[{en:'My brother is taller than me.',zh:'我哥哥比我高。'},{en:'A car is faster than a bike.',zh:'汽車比腳踏車快。'},{en:'Winter is colder than summer.',zh:'冬天比夏天冷。'},{en:'This pencil is longer than that one.',zh:'這枝鉛筆比那枝長。'}],
+   frames:[{en:'An elephant is ___ than a mouse.',zh:'大象比老鼠大。',ans:'big',form:'bigger',opts:['colder','cheaper']},{en:'A giraffe is ___ than a horse.',zh:'長頸鹿比馬高。',ans:'tall',form:'taller',opts:['colder','sweeter']},{en:'A car is ___ than a bike.',zh:'汽車比腳踏車快。',ans:'fast',form:'faster',opts:['sweeter','younger']},{en:'Winter is ___ than summer.',zh:'冬天比夏天冷。',ans:'cold',form:'colder',opts:['taller','cheaper']},{en:'Grandpa is ___ than Dad.',zh:'爺爺比爸爸老。',ans:'old',form:'older',opts:['cheaper','deeper']},{en:'This bag is ___ than that one.',zh:'這個包包比那個重。',ans:'heavy',form:'heavier',opts:['younger','sweeter']},{en:'This pencil is ___ than that one.',zh:'這枝鉛筆比那枝便宜。',ans:'cheap',form:'cheaper',opts:['younger','deeper']},{en:'Candy is ___ than a lemon.',zh:'糖果比檸檬甜。',ans:'sweet',form:'sweeter',opts:['older','taller']}]},
+  {id:'K09',src:'P01',title:'平常的習慣',label:'I usually …',template:'I usually ___.',explain:'說平常的習慣，用 I usually ＋動詞原形；usually＝通常。主詞是 He／She 的時候，動詞要加 -s。',
+   mother:{en:'I usually go to bed at ten.',zh:'我通常十點上床睡覺。'},
+   sentences:[{en:'I usually take a bath after dinner.',zh:'我通常晚餐後洗澡。'},{en:'I usually read before bed.',zh:'我通常睡前看書。'},{en:'I usually drink milk in the morning.',zh:'我通常早上喝牛奶。'},{en:'I usually ride my bike to school.',zh:'我通常騎腳踏車上學。'}],
+   frames:[{en:'I usually ___ milk in the morning.',zh:'我通常早上喝牛奶。',ans:'drink',opts:['ride','sleep']},{en:'I usually ___ up at seven.',zh:'我通常七點起床。',ans:'wake',opts:['drink','read']},{en:'I usually ___ a book before bed.',zh:'我通常睡前看一本書。',ans:'read',opts:['ride','wake']},{en:'I usually ___ my bike to school.',zh:'我通常騎腳踏車上學。',ans:'ride',opts:['drink','sleep']},{en:'I usually ___ my hands before lunch.',zh:'我通常午餐前洗手。',ans:'wash',opts:['ride','read']},{en:'I usually ___ basketball on Sundays.',zh:'我通常星期天打籃球。',ans:'play',opts:['drink','wake']}]},
+  {id:'K10',src:'P20',title:'問在哪裡',label:'Do you know where … is?',template:'Do you know where ___ is?',explain:'想問「你知道…在哪裡嗎？」，用 Do you know where ＋東西＋is? 注意 is 放在最後面。',
+   mother:{en:'Do you know where the library is?',zh:'你知道圖書館在哪裡嗎？'},
+   sentences:[{en:'Do you know where the station is?',zh:'你知道車站在哪裡嗎？'},{en:'Do you know where my key is?',zh:'你知道我的鑰匙在哪裡嗎？'},{en:'Do you know where the zoo is?',zh:'你知道動物園在哪裡嗎？'},{en:'Do you know where my phone is?',zh:'你知道我的手機在哪裡嗎？'}],
+   frames:[{en:'Do you know where the ___ is?',zh:'你知道圖書館在哪裡嗎？',ans:'library',opts:['zoo','hotel']},{en:'Do you know where my ___ is?',zh:'你知道我的鑰匙在哪裡嗎？',ans:'key',opts:['pencil','umbrella']},{en:'Do you know where my ___ is?',zh:'你知道我的雨傘在哪裡嗎？',ans:'umbrella',opts:['key','phone']},{en:'Do you know where the ___ is?',zh:'你知道車站在哪裡嗎？',ans:'station',opts:['bank','park']},{en:'Do you know where the ___ is?',zh:'你知道醫院在哪裡嗎？',ans:'hospital',opts:['school','store']},{en:'Do you know where my ___ is?',zh:'你知道我的鉛筆在哪裡嗎？',ans:'pencil',opts:['phone','key']}]},
+];
+const KID_PATTERN_MAP=Object.fromEntries(KID_PATTERNS.map(p=>[p.id,p]));
+const PATTERN_STATION_SLOT=3;   // stage 3 of every 10-stage zone
+function isPatternStation(stage){const n=normalizeMapStage(stage);return n%MAP_ZONE_SIZE===PATTERN_STATION_SLOT;}
+function nextKidPattern(learned){const set=new Set(learned||[]);return KID_PATTERNS.find(p=>!set.has(p.id))||null;}
+function patternWordForm(p,word,frame){if(frame&&frame.form&&word===frame.ans)return frame.form;return p.ing?toIng(word):word;}
+function patternSentencePool(p){return [p.mother,...p.sentences];}
+function patternOrderItem(s,extra={}){
+  const answerTokens=tokenizeSentence(s.en);
+  const tokens=answerTokens.map((text,i)=>({id:`${i}:${text}`,text,idx:i}));
+  let shuffled=shuffle(tokens);
+  if(shuffled.map(t=>t.id).join('|')===tokens.map(t=>t.id).join('|'))shuffled=shuffle(tokens.slice().reverse());
+  return{type:'order',correct:answerTokens.join(' '),answerTokens,tokens:shuffled,zh2:s.zh,zh:s.zh,...extra};
+}
+/* One station run: intro, 2 listen, 1 shadow (not scored), 2 sentence orders, 3 word swaps. */
+function buildPatternStation(p,vocabWords){
+  const known=new Set((vocabWords||[]).map(w=>String(w).toLowerCase()));
+  const pool=patternSentencePool(p);
+  const listenPicks=shuffle(pool).slice(0,2);
+  const listen=listenPicks.map(s=>({type:'listen',sentence:s,options:shuffle([s,...shuffle(pool.filter(x=>x!==s)).slice(0,2)]).map(x=>x.zh),answer:s.zh}));
+  const orderPicks=shuffle(pool.filter(s=>!listenPicks.includes(s))).slice(0,2);
+  const orders=orderPicks.map(s=>({...patternOrderItem(s),pstep:'order'}));
+  const learnedFrames=p.frames.filter(f=>known.has(f.ans));
+  const framePicks=shuffle(learnedFrames.length>=3?learnedFrames:p.frames).slice(0,3);
+  const swaps=framePicks.map(f=>{
+    const right=patternWordForm(p,f.ans,f);
+    const wrong=f.opts.map(o=>f.form?o:patternWordForm(p,o));
+    return{type:'swap',frame:f,answer:right,options:shuffle([right,...wrong]),full:f.en.replace('___',right),learned:known.has(f.ans)};
+  });
+  return[{type:'intro'},...listen,{type:'shadow',sentence:p.mother},...orders,...swaps];
+}
+/* Review: sentences of learned patterns appear as 2 extra sentence-order questions in ordinary stages. */
+function patternReviewItems(learnedIds,count=2){
+  const pool=[];
+  (learnedIds||[]).forEach(id=>{const p=KID_PATTERN_MAP[id];if(p)patternSentencePool(p).forEach(s=>pool.push({s,p}));});
+  return shuffle(pool).slice(0,count).map(({s,p})=>({...patternOrderItem(s,{isPattern:true,patternLabel:p.label}),vocab:{word:'',en:s.en,zh2:s.zh,zh:s.zh,cat:'句型'}}));
+}
+function mixPatternReview(items,review){
+  if(!review||!review.length)return items;
+  const out=items.slice();let r=0;
+  for(let i=out.length-1;i>=0&&r<review.length;i--){if(out[i].type==='zh2en'&&!out[i].vocab?.isDailyFocus){out[i]=review[r++];}}
+  return out;
+}
+function speechSupported(){return typeof window!=='undefined'&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&!isLineWebView();}
+function listenOnce(timeoutMs=7000){
+  return new Promise((resolve,reject)=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return reject(new Error('unsupported'));
+    let done=false,rec=null;
+    const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(t);try{rec&&rec.stop();}catch{}fn(v);};
+    const t=setTimeout(()=>finish(resolve,[]),timeoutMs);
+    try{rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;
+      rec.onresult=e=>finish(resolve,[...(e.results&&e.results[0]||[])].map(a=>a.transcript));
+      rec.onerror=e=>finish(reject,new Error(e.error||'speech-error'));
+      rec.onend=()=>finish(resolve,[]);
+      rec.start();}catch(e){finish(reject,e);}
+  });
+}
+function speechMatch(target,heard){
+  const norm=s=>String(s||'').toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+  const T=norm(target),H=new Set(norm(heard));
+  return T.length?T.filter(w=>H.has(w)).length/T.length:0;
+}
+function PatternTemplate({text,color}){
+  const parts=String(text).split('___');
+  return(<span style={{fontFamily:'inherit'}}>{parts.map((s,i)=><React.Fragment key={i}>{s}{i<parts.length-1&&<span style={{display:'inline-block',minWidth:54,borderBottom:`3px solid ${color}`,margin:'0 4px',verticalAlign:'baseline'}}>&nbsp;</span>}</React.Fragment>)}</span>);
+}
+function PatternStationScreen({quest,pattern,learnedCount,charSrc,charName,poolWords,onFinish,onNav,onAnsweredChange,pc,refreshFb,voiceGender='female'}){
+  const color='#0d9488';
+  const [steps]=useState(()=>buildPatternStation(pattern,poolWords));
+  const scoredTotal=steps.filter(s=>s.type==='listen'||s.type==='order'||s.type==='swap').length;
+  const [idx,setIdx]=useState(0);
+  const [picked,setPicked]=useState(null);       // listen / swap choice
+  const [orderPicked,setOrderPicked]=useState([]);
+  const [result,setResult]=useState(null);        // {ok}
+  const [score,setScore]=useState(0);
+  const [xp,setXp]=useState(0);
+  const [busy,setBusy]=useState(false);
+  const [speech,setSpeech]=useState({state:'idle',heard:'',ok:false});
+  const answeredRef=useRef(0),scoreRef=useRef(0),xpRef=useRef(0),pendingRef=useRef(Promise.resolve()),aliveRef=useRef(true);
+  useEffect(()=>()=>{aliveRef.current=false;},[]);
+  const step=steps[idx];
+  const scoredDone=steps.slice(0,idx).filter(s=>s.type==='listen'||s.type==='order'||s.type==='swap').length;
+  useEffect(()=>{setPicked(null);setOrderPicked([]);setResult(null);setSpeech({state:'idle',heard:'',ok:false});
+    if(step?.type==='listen')setTimeout(()=>speakText(step.sentence.en,{gender:voiceGender}),350);},[idx]);// eslint-disable-line
+  const record=(ok)=>{
+    answeredRef.current+=1;onAnsweredChange?.(answeredRef.current);
+    if(ok){scoreRef.current+=1;setScore(scoreRef.current);}
+    pendingRef.current=pendingRef.current.then(()=>reward(ok));
+  };
+  const reward=async(ok)=>{
+    try{
+      if(ok&&window.FB?.ops?.answerCorrect){const r=await window.FB.ops.answerCorrect(window.FB.uid,false);xpRef.current+=r?.gainExp||0;setXp(xpRef.current);}
+      else if(!ok&&window.FB?.ops?.answerWrong){await window.FB.ops.answerWrong(window.FB.uid);}
+      await refreshFb?.();
+    }catch(e){console.warn('[station] reward failed',e);}
+  };
+  const next=async()=>{
+    if(idx+1<steps.length){setIdx(i=>i+1);return;}
+    setBusy(true);
+    try{await pendingRef.current;}catch{}
+    if(!aliveRef.current)return;   // the player left (and discarded) while answers were saving
+    const passed=scoreRef.current>=clearPassTarget(scoredTotal);
+    if(passed&&window.FB?.ops?.learnPattern&&window.FB?.uid){try{await window.FB.ops.learnPattern(window.FB.uid,pattern.id,quest.stage);await refreshFb?.();}catch(e){console.warn('[station] learnPattern failed',e);}}
+    if(!aliveRef.current)return;
+    onFinish(scoreRef.current,xpRef.current,scoredTotal,{...quest,isBoss:false,clearScore:scoreRef.current,rawScore:scoreRef.current,clearWins:0,speedWins:0,avgSec:0,patternId:pattern.id,patternLabel:pattern.label,patternTitle:pattern.title});
+  };
+  const choose=(opt,answer)=>{if(result)return;setPicked(opt);const ok=opt===answer;setResult({ok});record(ok);};
+  const submitOrder=()=>{
+    if(result||orderPicked.length!==step.tokens.length)return;
+    const byId=new Map(step.tokens.map(t=>[t.id,t]));
+    const ok=normalizeAnswer(orderPicked.map(id=>byId.get(id)?.text||'').join(' '))===normalizeAnswer(step.correct);
+    setResult({ok});record(ok);speakText(step.correct,{gender:voiceGender});
+  };
+  const tryMic=async()=>{
+    setSpeech({state:'listening',heard:'',ok:false});
+    try{const alts=await listenOnce();const best=alts.reduce((b,a)=>speechMatch(step.sentence.en,a)>speechMatch(step.sentence.en,b)?a:b,alts[0]||'');
+      const ok=speechMatch(step.sentence.en,best)>=0.6;setSpeech({state:'done',heard:best,ok});}
+    catch(e){setSpeech({state:'error',heard:'',ok:false});}
+  };
+  const card=(children)=>(<div style={{background:'#fff',borderRadius:22,padding:'16px 18px',boxShadow:'0 4px 18px rgba(0,0,0,0.07)',marginBottom:12,animation:'pop 0.2s ease-out'}}>{children}</div>);
+  const stepTag=(t)=>(<div style={{textAlign:'center',marginBottom:8}}><span style={{fontSize:11,fontWeight:900,color,background:`${color}16`,padding:'4px 12px',borderRadius:20}}>{t}</span></div>);
+  const nextBtn=(label='下一題 →')=>(<button onClick={next} disabled={busy} style={{width:'100%',padding:14,borderRadius:16,border:'none',cursor:'pointer',background:`linear-gradient(135deg,${color},${color}bb)`,fontSize:15,fontWeight:900,color:'#fff',boxShadow:`0 4px 14px ${color}44`,fontFamily:'inherit',marginTop:4}}>{busy?'…':label}</button>);
+  const feedback=(ok,right)=>(<div style={{fontSize:13,fontWeight:900,color:ok?'#16a34a':'#e11d48',textAlign:'center',margin:'4px 0 8px'}}>{ok?'✓ 答對了！':`✗ 正確答案：${right}`}</div>);
+  const optBtn=(opt,answer,key,mono)=>{const isAns=opt===answer,isPicked=opt===picked;const bg=!result?'#fff':isAns?'#22c55e':isPicked?'#fb7185':'#fff';const fg=!result?'#1a1a2e':(isAns||isPicked)?'#fff':'#cbd5e1';
+    return(<button key={key} onClick={()=>choose(opt,answer)} style={{width:'100%',padding:'12px 16px',borderRadius:16,border:`2px solid ${!result?'#eef2f7':isAns?'#22c55e':isPicked?'#fb7185':'#f1f5f9'}`,background:bg,color:fg,fontSize:15,fontWeight:800,cursor:'pointer',textAlign:'left',fontFamily:mono?'monospace':'inherit',marginBottom:8}}>{opt}</button>);};
+  let body=null;
+  if(step.type==='intro')body=(<>
+    {card(<>
+      <div style={{textAlign:'center',fontSize:12,fontWeight:900,color,marginBottom:6}}>💬 新句型：{pattern.title}</div>
+      <div style={{textAlign:'center',fontSize:22,fontWeight:900,color:'#1a1a2e',lineHeight:1.4}}><PatternTemplate text={pattern.template} color={color}/></div>
+      <div style={{marginTop:12,background:`${color}10`,borderRadius:16,padding:'12px 12px'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6}}><span style={{fontSize:17,fontWeight:900,color:'#1a1a2e'}}>{pattern.mother.en}</span><SpeakButton text={pattern.mother.en} color={color} size={28}/></div>
+        <div style={{textAlign:'center',fontSize:13,fontWeight:800,color:'#475569',marginTop:4}}>{pattern.mother.zh}</div>
+      </div>
+      <div style={{fontSize:13,fontWeight:700,color:'#334155',lineHeight:1.7,marginTop:12}}>{pattern.explain}</div>
+      <div style={{fontSize:11,fontWeight:800,color:'#94a3b8',marginTop:8}}>已學 {learnedCount}/{KID_PATTERNS.length} 個句型｜這站有 {scoredTotal} 題，答對 {clearPassTarget(scoredTotal)} 題就過站</div>
+    </>)}
+    {nextBtn('開始練習 ▶')}
+  </>);
+  else if(step.type==='listen')body=(<>
+    {card(<>
+      {stepTag('① 聽一聽：選出意思')}
+      <div style={{textAlign:'center'}}><button onClick={()=>speakText(step.sentence.en,{gender:voiceGender})} aria-label="再聽一次" style={{width:76,height:76,borderRadius:38,border:'none',background:`${color}18`,fontSize:34,cursor:'pointer'}}>🔊</button></div>
+      <div style={{textAlign:'center',fontSize:11,fontWeight:800,color:'#94a3b8',marginTop:6}}>點喇叭可以再聽一次</div>
+      {result&&<div style={{textAlign:'center',fontSize:15,fontWeight:900,color:'#1a1a2e',marginTop:8}}>{step.sentence.en}</div>}
+    </>)}
+    {step.options.map((o,i)=>optBtn(o,step.answer,'l'+i))}
+    {result&&<>{feedback(result.ok,step.answer)}{nextBtn()}</>}
+  </>);
+  else if(step.type==='shadow'){const can=speechSupported();body=(<>
+    {card(<>
+      {stepTag('② 跟著念（不計分）')}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6}}><span style={{fontSize:19,fontWeight:900,color:'#1a1a2e',textAlign:'center'}}>{step.sentence.en}</span><SpeakButton text={step.sentence.en} color={color} size={30}/></div>
+      <div style={{textAlign:'center',fontSize:13,fontWeight:800,color:'#475569',marginTop:4}}>{step.sentence.zh}</div>
+      <div style={{textAlign:'center',marginTop:14}}>
+        {can?<button onClick={tryMic} disabled={speech.state==='listening'} style={{padding:'12px 20px',borderRadius:999,border:'none',background:speech.state==='listening'?'#fde68a':`linear-gradient(135deg,${color},${color}bb)`,color:speech.state==='listening'?'#92400e':'#fff',fontSize:15,fontWeight:900,cursor:'pointer',fontFamily:'inherit'}}>{speech.state==='listening'?'🎤 請說…':'🎤 換你說'}</button>
+          :<div style={{fontSize:13,fontWeight:800,color:'#64748b'}}>先聽一次，再大聲念出來 📣</div>}
+        {speech.state==='done'&&<div style={{marginTop:10,fontSize:13,fontWeight:900,color:speech.ok?'#16a34a':'#f59e0b'}}>{speech.ok?'👍 念得很好！':'再試一次？'}{speech.heard?<div style={{fontSize:11,color:'#94a3b8',fontWeight:700,marginTop:2}}>聽到：{speech.heard}</div>:null}</div>}
+        {speech.state==='error'&&<div style={{marginTop:10,fontSize:12,fontWeight:800,color:'#94a3b8'}}>麥克風沒辦法用，沒關係，自己念一次就好！</div>}
+      </div>
+    </>)}
+    {nextBtn(can&&speech.state!=='done'?'跳過 →':'我念好了 →')}
+  </>);}
+  else if(step.type==='order'){
+    const byId=new Map(step.tokens.map(t=>[t.id,t]));const chosen=orderPicked.map(id=>byId.get(id)).filter(Boolean);const avail=step.tokens.filter(t=>!orderPicked.includes(t.id));
+    body=(<>
+      {card(<>
+        {stepTag('③ 排句子')}
+        <div style={{fontSize:15,fontWeight:900,color:'#1a1a2e',textAlign:'center',marginBottom:10}}>「{step.zh2}」</div>
+        <div style={{minHeight:70,border:`2px dashed ${result?(result.ok?'#22c55e':'#fb7185'):color}`,background:result?(result.ok?'#f0fdf4':'#fff1f2'):`${color}0d`,borderRadius:16,padding:9,display:'flex',flexWrap:'wrap',gap:7,alignContent:'flex-start'}}>
+          {chosen.length===0&&<div style={{width:'100%',textAlign:'center',fontSize:12,fontWeight:800,color:'#94a3b8',paddingTop:14}}>點下面的字，排出句子</div>}
+          {chosen.map((t,i)=><button key={t.id} onClick={()=>!result&&setOrderPicked(p=>p.filter(x=>x!==t.id))} style={{padding:'8px 10px',borderRadius:12,border:'none',background:'#fff',boxShadow:'0 2px 7px rgba(0,0,0,.08)',fontSize:14,fontWeight:900,color:'#1a1a2e',fontFamily:'inherit',cursor:result?'default':'pointer'}}>{t.text}</button>)}
+        </div>
+        {result&&feedback(result.ok,step.correct)}
+      </>)}
+      {!result&&<div style={{display:'flex',flexWrap:'wrap',gap:8,justifyContent:'center',background:'#fff',borderRadius:16,padding:12,marginBottom:10}}>
+        {avail.map(t=><button key={t.id} onClick={()=>setOrderPicked(p=>[...p,t.id])} style={{padding:'9px 12px',borderRadius:13,border:`2px solid ${color}30`,background:'#fff',fontSize:14,fontWeight:900,color:'#1a1a2e',fontFamily:'inherit',cursor:'pointer'}}>{t.text}</button>)}
+        {avail.length===0&&<div style={{fontSize:12,fontWeight:800,color:'#94a3b8'}}>全部排好了，按「送出答案」</div>}
+      </div>}
+      {!result?<button onClick={submitOrder} disabled={orderPicked.length!==step.tokens.length} style={{width:'100%',padding:14,borderRadius:16,border:'none',background:`linear-gradient(135deg,${color},${color}bb)`,fontSize:15,fontWeight:900,color:'#fff',opacity:orderPicked.length===step.tokens.length?1:0.4,fontFamily:'inherit',cursor:'pointer'}}>送出答案</button>:nextBtn()}
+    </>);
+  }
+  else if(step.type==='swap')body=(<>
+    {card(<>
+      {stepTag('④ 換字造句')}
+      <div style={{fontSize:13,fontWeight:800,color:'#475569',textAlign:'center'}}>「{step.frame.zh}」</div>
+      <div style={{fontSize:18,fontWeight:900,color:'#1a1a2e',textAlign:'center',lineHeight:1.6,marginTop:8}}>{result?<>{step.full}<span style={{marginLeft:6}}><SpeakButton text={step.full} color={color} size={26}/></span></>:<PatternTemplate text={step.frame.en} color={color}/>}</div>
+      {step.learned&&<div style={{textAlign:'center',fontSize:10,fontWeight:900,color:'#16a34a',marginTop:6}}>✨ 用你學過的字</div>}
+    </>)}
+    {step.options.map((o,i)=>optBtn(o,step.answer,'s'+i,true))}
+    {result&&<>{feedback(result.ok,step.answer)}{nextBtn(idx+1<steps.length?'下一題 →':'完成 🎉')}</>}
+  </>);
+  return(<div className="screen" style={{background:'linear-gradient(170deg,#f0fdfa 0%,#f8fafc 100%)',position:'relative'}}>
+    {busy&&<div style={{position:'absolute',inset:0,zIndex:60,background:'rgba(255,255,255,.65)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:10}}><div className="spinner"/><div style={{fontSize:13,fontWeight:800,color:'#0f766e'}}>儲存中…</div></div>}
+    <div style={{padding:'44px 18px 8px',flexShrink:0}}>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <img src={charSrc} alt="" style={{width:40,height:40,objectFit:'contain'}}/>
+        <div style={{flex:1,minWidth:0}}><div style={{fontSize:16,fontWeight:900,color:'#1a1a2e'}}>💬 句型站｜第 {quest.stage} 關</div><div style={{fontSize:11,fontWeight:800,color:'#64748b',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{pattern.label}</div></div>
+        <div style={{fontSize:12,fontWeight:900,color,background:`${color}14`,padding:'5px 10px',borderRadius:14}}>✓ {score}/{scoredTotal}</div>
+      </div>
+      <div style={{display:'flex',gap:4,marginTop:10}}>{steps.map((s,i)=><div key={i} style={{flex:1,height:6,borderRadius:3,background:i<idx?color:i===idx?`${color}88`:'#e2e8f0'}}/>)}</div>
+      {xp>0&&<div style={{fontSize:10,fontWeight:800,color:'#94a3b8',textAlign:'right',marginTop:4}}>⭐ {xp} EXP｜已作答 {scoredDone}/{scoredTotal}</div>}
+    </div>
+    <div className="scroll-body" style={{padding:'6px 18px 16px'}}>{body}</div>
+    <BottomNav screen="map" onNav={onNav} pc={pc}/>
+  </div>);
+}
+
 /* ══ 親戚圖鑑：格林法則親戚卡 ═══════════════════════════ */
 // Each card pairs an "old-home" English word (easy) with its Latin/Greek cousin (hard).
 // [x] marks the letters that swapped. Every pair shares one Proto-Indo-European root and the
@@ -2226,9 +2492,9 @@ function cognateDailyLeft(daily,todayKey=taipeiDateKey()){
 }
 /* found → in the album; ready → can be collected (the daily quota decides how many today).
    taught → one of the card's words already appeared in the daily words (shown as 「學過的字」). */
-function computeCognateStates(vocabAll,foundIds,daily,todayKey=taipeiDateKey()){
+function computeCognateStates(vocabAll,foundIds,daily,todayKey=taipeiDateKey(),poolWords=null){
   const low=w=>String(w||'').toLowerCase();
-  const vocabSet=new Set((vocabAll||[]).map(w=>low(w.word)));
+  const vocabSet=new Set((poolWords||(vocabAll||[]).map(w=>w.word)).map(low));
   const found=new Set(foundIds||[]);
   const cards=COGNATES.map(c=>({...c,state:found.has(c.id)?'found':'ready',taught:c.triggers.some(t=>vocabSet.has(t))}));
   const foundN=cards.filter(c=>c.state==='found').length,readyN=cards.length-foundN;
@@ -2532,8 +2798,16 @@ function App(){
     };
   },[vocabAll,difficultyOrder,today,displayStats.level]);
 
+  const patternsLearned=useMemo(()=>Array.isArray(fb?.profile?.patternsLearned)?fb.profile.patternsLearned:[],[fb?.profile?.patternsLearned]);
+  const patternInfo=useMemo(()=>({learned:patternsLearned,at:fb?.profile?.patternAt||{},next:nextKidPattern(patternsLearned)}),[patternsLearned,fb?.profile?.patternAt]);
+  const startStation=(q)=>{
+    // a station replays the pattern learned there; stations from before the feature (no record) teach the next one
+    const at=(fb?.profile?.patternAt||{})[q.stage];
+    const pat=KID_PATTERN_MAP[at]||patternInfo.next||KID_PATTERN_MAP[shuffle(patternsLearned)[0]]||KID_PATTERNS[0];
+    setActiveQuest({...q,patternId:pat.id});setResult(null);setQuizAnswered(0);setScreen('pattern');
+  };
   const cognateFound=fb?.profile?.cognates,cognateDaily=fb?.profile?.cognateDaily;
-  const cognateInfo=useMemo(()=>computeCognateStates(vocabAll||[],Array.isArray(cognateFound)?cognateFound:[],cognateDaily,today),[vocabAll,cognateFound,cognateDaily,today]);
+  const cognateInfo=useMemo(()=>computeCognateStates(vocabAll||[],Array.isArray(cognateFound)?cognateFound:[],cognateDaily,today,(quizPool||[]).map(w=>w.word)),[vocabAll,quizPool,cognateFound,cognateDaily,today]);
   const navBadges=useMemo(()=>({cognate:cognateInfo.canNow}),[cognateInfo.canNow]);
 
   const goScreen=(s)=>{
@@ -2542,7 +2816,7 @@ function App(){
     setScreen(s);
   };
   const nav=(s)=>{
-    if(screen==='quiz'&&s!=='quiz'&&quizAnswered>0){setPendingNav(s);return;}
+    if((screen==='quiz'||screen==='pattern')&&s!==screen&&quizAnswered>0){setPendingNav(s);return;}
     goScreen(s);
   };
   const confirmExitQuiz=()=>{
@@ -2638,8 +2912,9 @@ function App(){
       setScreen('home');
     }} onBack={()=>setScreen('home')} pc={pc}/>}
     {screen==='flash'&&<FlashScreen charSrc={charSrc} flashAll={quizPool} knownWords={fb?.profile?.knownWords||[]} refreshFb={refreshFb} onNav={nav} pc={pc} voiceGender={fb?.pet?.voiceGender==='male'?'male':'female'}/>}
-    {screen==='map'&&<MapScreen ready={!!fb?.ready} profile={fb?.profile||displayStats} uid={fb?.uid} studentName={studentName} charSrc={charSrc} pc={pc} onNav={nav} cloudEntries={cloudEntries} stageRecords={stageRecords} onRefreshMap={()=>{refreshLeaderboard();refreshMapStages();}} onStartStage={q=>{setActiveQuest(q);setResult(null);setQuizAnswered(0);setScreen('quiz');}}/>}
-    {screen==='quiz'&&<QuizScreen charSrc={charSrc} charName={charName} quizPool={quizPool} knownWords={fb?.profile?.knownWords||[]} onFinish={handleFinish} onNav={nav} onAnsweredChange={setQuizAnswered} pc={pc} refreshFb={refreshFb} voiceGender={fb?.pet?.voiceGender==='male'?'male':'female'} quest={activeQuest}/>}
+    {screen==='map'&&<MapScreen ready={!!fb?.ready} profile={fb?.profile||displayStats} uid={fb?.uid} studentName={studentName} charSrc={charSrc} pc={pc} onNav={nav} cloudEntries={cloudEntries} stageRecords={stageRecords} patternInfo={patternInfo} onRefreshMap={()=>{refreshLeaderboard();refreshMapStages();}} onStartStage={q=>{if(q.isStation){startStation(q);return;}setActiveQuest(q);setResult(null);setQuizAnswered(0);setScreen('quiz');}}/>}
+    {screen==='pattern'&&activeQuest?.patternId&&KID_PATTERN_MAP[activeQuest.patternId]&&<PatternStationScreen key={`${activeQuest.stage}-${activeQuest.patternId}`} quest={activeQuest} pattern={KID_PATTERN_MAP[activeQuest.patternId]} learnedCount={patternsLearned.length} charSrc={charSrc} charName={charName} poolWords={(quizPool||[]).map(w=>w.word)} onFinish={handleFinish} onNav={nav} onAnsweredChange={setQuizAnswered} pc={pc} refreshFb={refreshFb} voiceGender={fb?.pet?.voiceGender==='male'?'male':'female'}/>}
+    {screen==='quiz'&&<QuizScreen charSrc={charSrc} charName={charName} quizPool={quizPool} knownWords={fb?.profile?.knownWords||[]} onFinish={handleFinish} onNav={nav} onAnsweredChange={setQuizAnswered} pc={pc} refreshFb={refreshFb} voiceGender={fb?.pet?.voiceGender==='male'?'male':'female'} quest={activeQuest} reviewPatterns={patternsLearned}/>}
     {screen==='result'&&result&&<ResultScreen {...result} charSrc={charSrc} charName={charName} onRetry={()=>setScreen('map')} onHome={()=>setScreen('home')} pc={pc}/>}
     {screen==='rank'&&<RankScreen uid={fb?.uid} studentName={studentName} charIdx={charIdx} stats={displayStats} onNav={nav} pc={pc} cloudEntries={cloudEntries} cloudStreakEntries={cloudStreakEntries} cloudStatus={cloudStatus} onRefresh={refreshLeaderboard}/>}
     {pendingNav&&<ConfirmExitQuizModal onYes={confirmExitQuiz} onNo={()=>setPendingNav(null)}/>}
@@ -3208,6 +3483,25 @@ async function unlockCognate(uid, cardId) {
   });
 }
 
+async function learnPattern(uid, patternId, stage) {
+  const id = String(patternId || '');
+  const st = Math.max(1, Number(stage || 1) | 0);
+  if (!uid || !/^K\d{2}$/.test(id)) throw new Error('bad-pattern');
+  return await runTransaction(db, async (tx) => {
+    const userRef = doc(db, 'users', uid);
+    const snap = await tx.get(userRef);
+    if (!snap.exists()) throw new Error('no-user');
+    const user = snap.data();
+    const learned = Array.isArray(user.patternsLearned) ? user.patternsLearned : [];
+    const at = (user.patternAt && typeof user.patternAt === 'object') ? user.patternAt : {};
+    const patch = { updatedAt: Date.now() };
+    if (!learned.includes(id)) patch.patternsLearned = [...learned, id];
+    if (!at[st]) patch.patternAt = { ...at, [st]: id };
+    tx.update(userRef, patch);
+    return { learned: learned.includes(id) ? learned.length : learned.length + 1 };
+  });
+}
+
 async function listMapStages(maxRows = null) {
   const snap = await getDocs(collection(db, 'mapStages'));
   const cap = Number(maxRows || 0);
@@ -3225,7 +3519,7 @@ function mapStageDocId(stage) {
 }
 const MAP_FOOD_BONUS_MODULE = 3;
 function isMapFoodBonusStageModule(stage) { const n = Math.max(1, Number(stage || 1) | 0); return n >= 4 && (n - 4) % 5 === 0; }
-function mapStarsForScoreModule(score, total = 15) { const st = Number(score || 0); if (st >= 15) return 3; if (st >= 6) return 2; if (st >= 1) return 1; return 0; }
+function mapStarsForScoreModule(score, total = 15) { const st = Number(score || 0), n = Math.max(1, Number(total || 15)); if (st >= n) return 3; if (st >= Math.ceil(n * 0.4)) return 2; if (st >= 1) return 1; return 0; }
 
 async function clearMapStage(uid, run = {}) {
   const stage = Math.max(1, Number(run.stage || 1) | 0);
@@ -3410,7 +3704,7 @@ onAuthStateChanged(auth, async (user) => {
       app, auth, db, authUid: user.uid, uid: initialPlayerId, playerId: initialPlayerId, profile: finalProfile,
       config: { HP_DECAY_MS, SEED_PETS },
       helpers: { calcCurrentHp, normalizePlayerName, playerIdFromName },
-      ops: { loadPet, refreshProfile, updateUserName, switchPlayerByName, mergePetsByOwnerName, listPets, claimPet, releasePet, renameMyPet, setPetVoiceGender, feedMyPet, answerCorrect, answerWrong, ackLevelUp, markWordKnown, markWordUnknown, unlockCognate, listMapStages, clearMapStage, getLeaderboardEntry, listLeaderboard, upsertLeaderboardScore, ensureUserProfile, seedPets },
+      ops: { loadPet, refreshProfile, updateUserName, switchPlayerByName, mergePetsByOwnerName, listPets, claimPet, releasePet, renameMyPet, setPetVoiceGender, feedMyPet, answerCorrect, answerWrong, ackLevelUp, markWordKnown, markWordUnknown, unlockCognate, learnPattern, listMapStages, clearMapStage, getLeaderboardEntry, listLeaderboard, upsertLeaderboardScore, ensureUserProfile, seedPets },
       modular: { doc, getDoc, setDoc, updateDoc, getDocs, collection, runTransaction, query, orderBy, limit },
     };
     window.dispatchEvent(new Event('fbready'));
