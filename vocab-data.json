@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-11-30T11:00:41Z",
-    "sourceCount": 710,
-    "includedCount": 702
+    "updatedAt": "2026-12-01T11:00:39Z",
+    "sourceCount": 713,
+    "includedCount": 705
   },
   "words": [
+    {
+      "word": "sit",
+      "meaning": "坐",
+      "example": "I sit by the window every morning.",
+      "translation": "我每天早上都坐在窗邊。",
+      "firstSeen": "2026-12-01",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "wheel",
+      "meaning": "輪子",
+      "example": "The front wheel of my bike is broken.",
+      "translation": "我的腳踏車前輪壞了。",
+      "firstSeen": "2026-12-01",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "later",
+      "meaning": "晚一點",
+      "example": "I will call you later.",
+      "translation": "我晚一點會打電話給你。",
+      "firstSeen": "2026-12-01",
+      "pos": [
+        "adv"
+      ]
+    },
     {
       "word": "once",
       "meaning": "一次",
