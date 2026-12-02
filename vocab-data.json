@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-01T11:00:39Z",
-    "sourceCount": 713,
-    "includedCount": 705
+    "updatedAt": "2026-12-02T11:00:40Z",
+    "sourceCount": 716,
+    "includedCount": 708
   },
   "words": [
+    {
+      "word": "house",
+      "meaning": "房子",
+      "example": "My aunt lives in a small house near the park.",
+      "translation": "我阿姨住在公園附近的一棟小房子裡。",
+      "firstSeen": "2026-12-02",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "like",
+      "meaning": "喜歡",
+      "example": "Mia likes to draw after school.",
+      "translation": "米亞喜歡放學後畫畫。",
+      "firstSeen": "2026-12-02",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "set",
+      "meaning": "設定",
+      "example": "I set my alarm for seven every night.",
+      "translation": "我每天晚上都把鬧鐘設在七點。",
+      "firstSeen": "2026-12-02",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "sit",
       "meaning": "坐",
