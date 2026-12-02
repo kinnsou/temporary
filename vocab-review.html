@@ -733,9 +733,27 @@ function LineWebViewBanner(){
     <button onClick={close} aria-label="關閉提示" style={{position:'absolute',top:6,right:6,background:'transparent',border:'none',color:'#9a3412',fontSize:13,fontWeight:900,cursor:'pointer',padding:4,lineHeight:1}}>✕</button>
   </div>);
 }
+/* ══ 安靜模式：不方便出聲時關掉所有發音，句型站的聽力題改用看的；隔天早上 5 點自動恢復聲音 ══ */
+const QUIET_KEY='clawEng.quietDay';
+// The quiet "day" turns over at 05:00 Taipei, so quiet mode switched on late at night stays on past midnight.
+function quietDayKey(){return taipeiDateKey(new Date(Date.now()-5*3600*1000));}
+function readQuietPref(){try{return localStorage.getItem(QUIET_KEY)===quietDayKey();}catch{return false;}}
+function writeQuietPref(on){try{if(on)localStorage.setItem(QUIET_KEY,quietDayKey());else localStorage.removeItem(QUIET_KEY);}catch{}}
+function ttsAvailable(){return typeof window!=='undefined'&&!!window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function';}
+let _quietNow=readQuietPref();   // read synchronously by speakText, so one tap can unmute and speak in the same gesture
+const QUIET_DEFAULT={quiet:false,canSpeak:true,setQuiet:()=>{}};
+const QuietContext=React.createContext(QUIET_DEFAULT);
+function useQuiet(){return useContext(QuietContext)||QUIET_DEFAULT;}
+function QuietToggle({color='#64748b',compact=false,onUnmute=null}){
+  const {quiet,canSpeak,setQuiet}=useQuiet();
+  if(!canSpeak)return null;
+  const label=quiet?'安靜模式開著，點一下打開聲音':'聲音開著，點一下改成安靜模式';
+  // onUnmute runs inside the same tap, so iPad/iPhone allow the speech it starts.
+  return(<button onClick={e=>{e.stopPropagation();const on=!quiet;setQuiet(on);if(!on&&onUnmute)onUnmute();}} aria-pressed={quiet} aria-label={label} title={label} style={{flexShrink:0,border:'none',borderRadius:14,padding:compact?'5px 8px':'5px 10px',fontSize:compact?14:11,lineHeight:compact?1:'normal',fontWeight:900,fontFamily:'inherit',cursor:'pointer',whiteSpace:'nowrap',background:quiet?'#334155':'#fff',color:quiet?'#fff':color,boxShadow:'0 2px 6px rgba(0,0,0,0.08)'}}>{compact?(quiet?'🔇':'🤫'):(quiet?'🔇 安靜中':'🤫 安靜模式')}</button>);
+}
 function speakText(text,opts={}){
   try{
-    if(!text||!window.speechSynthesis)return;
+    if(!text||_quietNow||!window.speechSynthesis)return;
     window.speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(String(text));
     const gender=opts.gender==='male'?'male':'female';
@@ -745,7 +763,10 @@ function speakText(text,opts={}){
   }catch{}
 }
 function SpeakButton({text,color='#61c2ff',size=30,title='播放發音'}){
-  return(<button onClick={e=>{e.stopPropagation();speakText(text);}} aria-label={title} title={title} style={{width:size,height:size,border:'none',borderRadius:999,background:`${color}18`,color,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:Math.round(size*0.52),cursor:'pointer',flexShrink:0,boxShadow:'0 1px 5px rgba(0,0,0,0.04)'}}>🔊</button>);
+  const {quiet,canSpeak,setQuiet}=useQuiet();
+  if(!canSpeak)return null;
+  // Quiet mode: the button turns into a grey 🔇; tapping it unmutes, then speaks (like a muted video).
+  return(<button onClick={e=>{e.stopPropagation();if(quiet)setQuiet(false);speakText(text);}} aria-label={quiet?`${title}（安靜模式中，點一下打開聲音）`:title} title={quiet?'安靜模式中，點一下打開聲音':title} style={{width:size,height:size,border:'none',borderRadius:999,background:quiet?'#f1f5f9':`${color}18`,color:quiet?'#94a3b8':color,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:Math.round(size*0.52),cursor:'pointer',flexShrink:0,boxShadow:'0 1px 5px rgba(0,0,0,0.04)'}}>{quiet?'🔇':'🔊'}</button>);
 }
 
 /* ══ Firebase Pet integration (Phase 2) ══════════════════ */
@@ -1117,6 +1138,7 @@ function HomeScreen({charSrc,charName,studentName,stats,todaySet,dateLabel,onNav
 
 /* ══ CHAR SELECT ═════════════════════════════════════════ */
 function CharSelectScreen({current,onSelect,onBack,pc,fb,refreshFb}){
+  const {quiet}=useQuiet();
   const [pets,setPets]=useState([]);
   const [loading,setLoading]=useState(false);
   const [sel,setSel]=useState(fb?.profile?.currentPetId||null);
@@ -1197,6 +1219,7 @@ function CharSelectScreen({current,onSelect,onBack,pc,fb,refreshFb}){
               return(<button key={g} onClick={()=>changeVoice(g)} style={{padding:'4px 12px',borderRadius:8,border:'none',background:active?pc:'transparent',color:active?'#fff':'#64748b',fontSize:11,fontWeight:900,cursor:'pointer',fontFamily:'inherit',letterSpacing:0.6,transition:'background 0.15s,color 0.15s'}}>{label}</button>);
             })}
           </div>
+          {quiet&&<div style={{fontSize:10,fontWeight:800,color:'#94a3b8'}}>🔇 安靜模式中，聽不到試聽</div>}
         </div>
       </div>
       <div style={{display:'flex',gap:8}}>
@@ -1227,6 +1250,9 @@ function CharSelectScreen({current,onSelect,onBack,pc,fb,refreshFb}){
 
 /* ══ FLASHCARD ═══════════════════════════════════════════ */
 function FlashScreen({charSrc,flashAll,knownWords,refreshFb,onNav,pc,voiceGender='female'}){
+  const {quiet,canSpeak}=useQuiet();
+  const [quietHint,setQuietHint]=useState(0);
+  useEffect(()=>{if(!quietHint)return;const t=setTimeout(()=>setQuietHint(0),1500);return()=>clearTimeout(t);},[quietHint]);
   const [tab,setTab]=useState('unfamiliar'); // 'unfamiliar' | 'known'
   const knownSet=useMemo(()=>new Set(knownWords||[]),[knownWords]);
   const unfamiliarPool=useMemo(()=>(flashAll||[]).filter(w=>!knownSet.has(w.word)),[flashAll,knownSet]);
@@ -1301,6 +1327,7 @@ function FlashScreen({charSrc,flashAll,knownWords,refreshFb,onNav,pc,voiceGender
       <div style={{flex:1}}>
         <div style={{fontSize:16,fontWeight:900,color:'#1a1a2e'}}>📖 單字卡庫</div>
       </div>
+      <QuietToggle color={pc}/>
       <div style={{fontSize:13,fontWeight:800,color:pc,background:`${pc}15`,padding:'5px 12px',borderRadius:16}}>{idx+1}/{cards.length}</div>
     </div>
 
@@ -1354,9 +1381,11 @@ function FlashScreen({charSrc,flashAll,knownWords,refreshFb,onNav,pc,voiceGender
               ))}
             </div>
           )}
-          <button onClick={(e)=>{e.stopPropagation();speakText(flipped?(card.en||card.word):card.word,{gender:voiceGender});setSpeakTick(t=>t+1);}} aria-label="播放發音" title="點我發音" style={{border:'none',background:'transparent',padding:0,cursor:'pointer',display:'block',animation:'float 3s ease-in-out infinite',filter:'drop-shadow(0 3px 6px rgba(0,0,0,0.18))'}}>
+          <button onClick={(e)=>{e.stopPropagation();if(quiet){setQuietHint(n=>n+1);return;}speakText(flipped?(card.en||card.word):card.word,{gender:voiceGender});setSpeakTick(t=>t+1);}} aria-label={quiet?'安靜模式中，不會發音':'播放發音'} title={quiet?(canSpeak?'安靜模式中（上面的 🔇 可以打開聲音）':'這台裝置不能發音'):'點我發音'} style={{border:'none',background:'transparent',padding:0,cursor:'pointer',display:'block',animation:'float 3s ease-in-out infinite',filter:'drop-shadow(0 3px 6px rgba(0,0,0,0.18))'}}>
             <img src={charSrc} alt="" style={{width:54,height:54,objectFit:'contain',display:'block'}}/>
+            {quiet&&<span aria-hidden style={{position:'absolute',right:-4,bottom:-4,fontSize:15,lineHeight:1}}>🔇</span>}
           </button>
+          {quietHint>0&&<div key={quietHint} role="status" style={{position:'absolute',top:60,right:-4,whiteSpace:'nowrap',background:'#334155',color:'#fff',fontSize:11,fontWeight:900,padding:'4px 9px',borderRadius:10,boxShadow:'0 3px 10px rgba(0,0,0,0.15)',animation:'pop 0.2s ease-out',zIndex:6,pointerEvents:'none'}}>🔇 安靜中</div>}
         </div>
       </div>
     </div>
@@ -1946,6 +1975,7 @@ function QuizScreen({charSrc,charName,quizPool,knownWords,onFinish,onNav,onAnswe
         <div style={{height:9,borderRadius:9,background:`linear-gradient(90deg,${meterColor},${meterColor}99)`,width:`${meterPct}%`,transition:'width 0.35s ease-out, background 0.25s ease-out'}}/>
         <div style={{position:'absolute',left:'50%',top:-3,bottom:-3,width:2,background:'rgba(26,26,46,0.22)',boxShadow:'0 0 0 1px rgba(255,255,255,0.75)',borderRadius:2}}/>
       </div>
+      <QuietToggle color={pc}/>
       <div style={{fontSize:13,fontWeight:800,color:meterColor,background:'#fff',padding:'4px 10px',borderRadius:14,boxShadow:'0 2px 6px rgba(0,0,0,0.06)'}}>{idx+1}/{TOTAL}</div>
     </div>
 
@@ -2309,13 +2339,15 @@ function mixPatternReview(items,review){
   return out;
 }
 function speechSupported(){return typeof window!=='undefined'&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&!isLineWebView();}
+let _activeRec=null;
+function stopListening(){const r=_activeRec;_activeRec=null;try{r&&r.abort();}catch{}}
 function listenOnce(timeoutMs=7000){
   return new Promise((resolve,reject)=>{
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return reject(new Error('unsupported'));
     let done=false,rec=null;
-    const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(t);try{rec&&rec.stop();}catch{}fn(v);};
+    const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(t);if(_activeRec===rec)_activeRec=null;try{rec&&rec.stop();}catch{}fn(v);};
     const t=setTimeout(()=>finish(resolve,[]),timeoutMs);
-    try{rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;
+    try{rec=new SR();_activeRec=rec;rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;
       rec.onresult=e=>finish(resolve,[...(e.results&&e.results[0]||[])].map(a=>a.transcript));
       rec.onerror=e=>finish(reject,new Error(e.error||'speech-error'));
       rec.onend=()=>finish(resolve,[]);
@@ -2331,8 +2363,25 @@ function PatternTemplate({text,color}){
   const parts=String(text).split('___');
   return(<span style={{fontFamily:'inherit'}}>{parts.map((s,i)=><React.Fragment key={i}>{s}{i<parts.length-1&&<span style={{display:'inline-block',minWidth:54,borderBottom:`3px solid ${color}`,margin:'0 4px',verticalAlign:'baseline'}}>&nbsp;</span>}</React.Fragment>)}</span>);
 }
+/* Quiet-mode read-along for the shadowing step: the words light up one by one at a slow speaking pace. */
+function ReadAlong({text,color}){
+  const words=useMemo(()=>String(text||'').split(/\s+/).filter(Boolean),[text]);
+  const [lit,setLit]=useState(-1);
+  useEffect(()=>{
+    let i=-1,t=null,alive=true;
+    const tick=()=>{if(!alive)return;i+=1;setLit(i);if(i<words.length)t=setTimeout(tick,Math.min(950,420+words[i].length*55));};
+    t=setTimeout(tick,500);
+    return()=>{alive=false;clearTimeout(t);};
+  },[words]);
+  const done=lit>=words.length;
+  return(<div aria-label={text} style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'4px 5px',lineHeight:1.5}}>
+    {words.map((w,i)=><span key={i} style={{fontSize:20,fontWeight:900,padding:'1px 4px',borderRadius:8,transition:'background .15s, color .15s',background:!done&&i===lit?`${color}2e`:'transparent',color:done||i<=lit?'#1a1a2e':'#94a3b8'}}>{w}</span>)}
+  </div>);
+}
 function PatternStationScreen({quest,pattern,learnedCount,charSrc,charName,poolWords,onFinish,onNav,onAnsweredChange,pc,refreshFb,voiceGender='female'}){
   const color='#0d9488';
+  const {quiet,canSpeak,setQuiet}=useQuiet();
+  const [readTick,setReadTick]=useState(0);
   const [steps]=useState(()=>buildPatternStation(pattern,poolWords));
   const scoredTotal=steps.filter(s=>s.type==='listen'||s.type==='order'||s.type==='swap').length;
   const [idx,setIdx]=useState(0);
@@ -2343,12 +2392,18 @@ function PatternStationScreen({quest,pattern,learnedCount,charSrc,charName,poolW
   const [xp,setXp]=useState(0);
   const [busy,setBusy]=useState(false);
   const [speech,setSpeech]=useState({state:'idle',heard:'',ok:false});
-  const answeredRef=useRef(0),scoreRef=useRef(0),xpRef=useRef(0),pendingRef=useRef(Promise.resolve()),aliveRef=useRef(true);
-  useEffect(()=>()=>{aliveRef.current=false;},[]);
+  const answeredRef=useRef(0),scoreRef=useRef(0),xpRef=useRef(0),pendingRef=useRef(Promise.resolve()),aliveRef=useRef(true),micRunRef=useRef(0);
+  const stopMic=()=>{micRunRef.current+=1;stopListening();};   // bumps the run id, so a late recognizer result is ignored
+  useEffect(()=>()=>{aliveRef.current=false;stopMic();},[]);// eslint-disable-line
   const step=steps[idx];
   const scoredDone=steps.slice(0,idx).filter(s=>s.type==='listen'||s.type==='order'||s.type==='swap').length;
-  useEffect(()=>{setPicked(null);setOrderPicked([]);setResult(null);setSpeech({state:'idle',heard:'',ok:false});
-    if(step?.type==='listen')setTimeout(()=>speakText(step.sentence.en,{gender:voiceGender}),350);},[idx]);// eslint-disable-line
+  useEffect(()=>{setPicked(null);setOrderPicked([]);setResult(null);setSpeech({state:'idle',heard:'',ok:false});stopMic();
+    if(step?.type!=='listen')return;
+    const t=setTimeout(()=>{if(aliveRef.current)speakText(step.sentence.en,{gender:voiceGender});},350);
+    return()=>clearTimeout(t);},[idx]);// eslint-disable-line
+  // Turning sound back on during an unanswered listening question plays the sentence once (called inside the tap).
+  const replayListen=()=>{if(step?.type==='listen'&&!result)speakText(step.sentence.en,{gender:voiceGender});};
+  useEffect(()=>{if(quiet){stopMic();setSpeech({state:'idle',heard:'',ok:false});}},[quiet]);// eslint-disable-line
   const record=(ok)=>{
     answeredRef.current+=1;onAnsweredChange?.(answeredRef.current);
     if(ok){scoreRef.current+=1;setScore(scoreRef.current);}
@@ -2379,14 +2434,17 @@ function PatternStationScreen({quest,pattern,learnedCount,charSrc,charName,poolW
     setResult({ok});record(ok);speakText(step.correct,{gender:voiceGender});
   };
   const tryMic=async()=>{
+    const run=++micRunRef.current;
     setSpeech({state:'listening',heard:'',ok:false});
-    try{const alts=await listenOnce();const best=alts.reduce((b,a)=>speechMatch(step.sentence.en,a)>speechMatch(step.sentence.en,b)?a:b,alts[0]||'');
+    try{const alts=await listenOnce();if(run!==micRunRef.current||!aliveRef.current)return;
+      const best=alts.reduce((b,a)=>speechMatch(step.sentence.en,a)>speechMatch(step.sentence.en,b)?a:b,alts[0]||'');
       const ok=speechMatch(step.sentence.en,best)>=0.6;setSpeech({state:'done',heard:best,ok});}
-    catch(e){setSpeech({state:'error',heard:'',ok:false});}
+    catch(e){if(run!==micRunRef.current||!aliveRef.current)return;setSpeech({state:'error',heard:'',ok:false});}
   };
   const card=(children)=>(<div style={{background:'#fff',borderRadius:22,padding:'16px 18px',boxShadow:'0 4px 18px rgba(0,0,0,0.07)',marginBottom:12,animation:'pop 0.2s ease-out'}}>{children}</div>);
   const stepTag=(t)=>(<div style={{textAlign:'center',marginBottom:8}}><span style={{fontSize:11,fontWeight:900,color,background:`${color}16`,padding:'4px 12px',borderRadius:20}}>{t}</span></div>);
   const nextBtn=(label='下一題 →')=>(<button onClick={next} disabled={busy} style={{width:'100%',padding:14,borderRadius:16,border:'none',cursor:'pointer',background:`linear-gradient(135deg,${color},${color}bb)`,fontSize:15,fontWeight:900,color:'#fff',boxShadow:`0 4px 14px ${color}44`,fontFamily:'inherit',marginTop:4}}>{busy?'…':label}</button>);
+  const modeLink=(label,on)=>(<button onClick={()=>{setQuiet(on);if(!on)replayListen();}} style={{border:'none',background:'transparent',color,fontSize:12,fontWeight:900,textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',fontFamily:'inherit',padding:'4px 8px'}}>{label}</button>);
   const feedback=(ok,right)=>(<div style={{fontSize:13,fontWeight:900,color:ok?'#16a34a':'#e11d48',textAlign:'center',margin:'4px 0 8px'}}>{ok?'✓ 答對了！':`✗ 正確答案：${right}`}</div>);
   const optBtn=(opt,answer,key,mono)=>{const isAns=opt===answer,isPicked=opt===picked;const bg=!result?'#fff':isAns?'#22c55e':isPicked?'#fb7185':'#fff';const fg=!result?'#1a1a2e':(isAns||isPicked)?'#fff':'#cbd5e1';
     return(<button key={key} onClick={()=>choose(opt,answer)} style={{width:'100%',padding:'12px 16px',borderRadius:16,border:`2px solid ${!result?'#eef2f7':isAns?'#22c55e':isPicked?'#fb7185':'#f1f5f9'}`,background:bg,color:fg,fontSize:15,fontWeight:800,cursor:'pointer',textAlign:'left',fontFamily:mono?'monospace':'inherit',marginBottom:8}}>{opt}</button>);};
@@ -2405,14 +2463,29 @@ function PatternStationScreen({quest,pattern,learnedCount,charSrc,charName,poolW
     {nextBtn('開始練習 ▶')}
   </>);
   else if(step.type==='listen')body=(<>
-    {card(<>
+    {card(quiet?<>
+      {stepTag('① 看一看：選出意思')}
+      <div style={{textAlign:'center',fontSize:20,fontWeight:900,color:'#1a1a2e',lineHeight:1.5,background:`${color}10`,borderRadius:16,padding:'12px 10px'}}>{step.sentence.en}</div>
+      {!result&&canSpeak&&<div style={{textAlign:'center',marginTop:8}}>{modeLink('🔊 可以出聲了？改用聽的',false)}</div>}
+    </>:<>
       {stepTag('① 聽一聽：選出意思')}
       <div style={{textAlign:'center'}}><button onClick={()=>speakText(step.sentence.en,{gender:voiceGender})} aria-label="再聽一次" style={{width:76,height:76,borderRadius:38,border:'none',background:`${color}18`,fontSize:34,cursor:'pointer'}}>🔊</button></div>
       <div style={{textAlign:'center',fontSize:11,fontWeight:800,color:'#94a3b8',marginTop:6}}>點喇叭可以再聽一次</div>
-      {result&&<div style={{textAlign:'center',fontSize:15,fontWeight:900,color:'#1a1a2e',marginTop:8}}>{step.sentence.en}</div>}
+      {result?<div style={{textAlign:'center',fontSize:15,fontWeight:900,color:'#1a1a2e',marginTop:8}}>{step.sentence.en}</div>
+        :<div style={{textAlign:'center',marginTop:8}}>{modeLink('🔇 不方便出聲？改用看的',true)}</div>}
     </>)}
     {step.options.map((o,i)=>optBtn(o,step.answer,'l'+i))}
     {result&&<>{feedback(result.ok,step.answer)}{nextBtn()}</>}
+  </>);
+  else if(step.type==='shadow'&&quiet)body=(<>
+    {card(<>
+      {stepTag('② 跟著看，在心裡念（不計分）')}
+      <ReadAlong key={readTick} text={step.sentence.en} color={color}/>
+      <div style={{textAlign:'center',fontSize:13,fontWeight:800,color:'#475569',marginTop:6}}>{step.sentence.zh}</div>
+      <div style={{textAlign:'center',fontSize:12,fontWeight:800,color:'#64748b',marginTop:12}}>字會一個一個亮起來，跟著在心裡念 🤫</div>
+      <div style={{textAlign:'center',marginTop:8}}><button onClick={()=>setReadTick(t=>t+1)} style={{padding:'8px 16px',borderRadius:999,border:`2px solid ${color}40`,background:'#fff',color,fontSize:13,fontWeight:900,cursor:'pointer',fontFamily:'inherit'}}>↻ 再跟一次</button></div>
+    </>)}
+    {nextBtn('我念好了 →')}
   </>);
   else if(step.type==='shadow'){const can=speechSupported();body=(<>
     {card(<>
@@ -2462,7 +2535,8 @@ function PatternStationScreen({quest,pattern,learnedCount,charSrc,charName,poolW
     <div style={{padding:'44px 18px 8px',flexShrink:0}}>
       <div style={{display:'flex',alignItems:'center',gap:10}}>
         <img src={charSrc} alt="" style={{width:40,height:40,objectFit:'contain'}}/>
-        <div style={{flex:1,minWidth:0}}><div style={{fontSize:16,fontWeight:900,color:'#1a1a2e'}}>💬 句型站｜第 {quest.stage} 關</div><div style={{fontSize:11,fontWeight:800,color:'#64748b',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{pattern.label}</div></div>
+        <div style={{flex:1,minWidth:0}}><div style={{fontSize:'clamp(12.5px,4vw,16px)',fontWeight:900,color:'#1a1a2e',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>💬 句型站｜第 {quest.stage} 關</div><div style={{fontSize:11,fontWeight:800,color:'#64748b',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{pattern.label}</div></div>
+        <QuietToggle color={color} compact onUnmute={replayListen}/>
         <div style={{fontSize:12,fontWeight:900,color,background:`${color}14`,padding:'5px 10px',borderRadius:14}}>✓ {score}/{scoredTotal}</div>
       </div>
       <div style={{display:'flex',gap:4,marginTop:10}}>{steps.map((s,i)=><div key={i} style={{flex:1,height:6,borderRadius:3,background:i<idx?color:i===idx?`${color}88`:'#e2e8f0'}}/>)}</div>
@@ -2710,6 +2784,15 @@ function App(){
   const [difficultyOrder,setDifficultyOrder]=useState([]);
   const [loadError,setLoadError]=useState('');
   const [levelUpInfo,setLevelUpInfo]=useState(null);
+  const canSpeak=useMemo(()=>ttsAvailable(),[]);
+  const [quietPref,setQuietPref]=useState(()=>_quietNow);
+  const setQuiet=useCallback((on)=>{const v=!!on;_quietNow=v;writeQuietPref(v);setQuietPref(v);if(v){try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch{}}},[]);
+  const quietCtx=useMemo(()=>({quiet:quietPref||!canSpeak,canSpeak,setQuiet}),[quietPref,canSpeak,setQuiet]);
+  useEffect(()=>{   // a tab left open overnight picks up the 05:00 reset (and a change made in another tab)
+    const sync=()=>{if(document.visibilityState!=='visible')return;const v=readQuietPref();if(v!==_quietNow){_quietNow=v;setQuietPref(v);}};
+    document.addEventListener('visibilitychange',sync);
+    return()=>document.removeEventListener('visibilitychange',sync);
+  },[]);
   const [cloudEntries,setCloudEntries]=useState([]);
   const [cloudStreakEntries,setCloudStreakEntries]=useState([]);
   const [cloudStatus,setCloudStatus]=useState('idle');
@@ -2935,7 +3018,7 @@ function App(){
     <OnboardingScreen onDone={p=>{setProfile(p);setScreen('home');}} pc={pc}/>
   </div>);
 
-  return(<NavBadgeContext.Provider value={navBadges}><div style={{width:'100%',height:'100%',position:'relative'}}>
+  return(<NavBadgeContext.Provider value={navBadges}><QuietContext.Provider value={quietCtx}><div style={{width:'100%',height:'100%',position:'relative'}}>
     <LineWebViewBanner/>
     {screen==='home'&&<HomeScreen cognateInfo={cognateInfo} charSrc={charSrc} charName={charName} studentName={studentName} stats={displayStats} todaySet={todaySet} dateLabel={dateLabel} onNav={nav} onSelectChar={()=>setScreen('charselect')} pc={pc} fb={fb} refreshFb={refreshFb}/>}
     {screen==='charselect'&&<CharSelectScreen current={charIdx} fb={fb} refreshFb={refreshFb} onSelect={async petId=>{
@@ -2960,7 +3043,7 @@ function App(){
     {pendingNav&&<ConfirmExitQuizModal onYes={confirmExitQuiz} onNo={()=>setPendingNav(null)}/>}
     {screen==='cognate'&&<CognateScreen info={cognateInfo} onNav={nav} pc={pc} refreshFb={refreshFb}/>}
     {levelUpInfo&&<LevelUpModal level={levelUpInfo.level} unlocked={levelUpInfo.unlocked||[]} pc={pc} onClose={handleCloseLevelUp}/>}
-  </div></NavBadgeContext.Provider>);
+  </div></QuietContext.Provider></NavBadgeContext.Provider>);
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
