@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-02T11:00:40Z",
-    "sourceCount": 716,
-    "includedCount": 708
+    "updatedAt": "2026-12-03T11:00:39Z",
+    "sourceCount": 719,
+    "includedCount": 711
   },
   "words": [
+    {
+      "word": "chicken",
+      "meaning": "雞；雞肉",
+      "example": "We had chicken for dinner.",
+      "translation": "我們晚餐吃了雞肉。",
+      "firstSeen": "2026-12-03",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "immediately",
+      "meaning": "立刻",
+      "example": "She answered my question immediately.",
+      "translation": "她立刻回答了我的問題。",
+      "firstSeen": "2026-12-03",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "still",
+      "meaning": "仍然；還",
+      "example": "My brother is still asleep.",
+      "translation": "我弟弟還在睡覺。",
+      "firstSeen": "2026-12-03",
+      "pos": [
+        "adv"
+      ]
+    },
     {
       "word": "house",
       "meaning": "房子",
