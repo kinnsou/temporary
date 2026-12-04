@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T10:31:41+08:00",
+  "updated_at": "2026-12-05T07:10:00+08:00",
   "rows": [
     {
       "market": "MOPS",
@@ -30,7 +30,7 @@
       "code": "6021",
       "name": "美好證",
       "event": "息",
-      "cash_dividend": "未公告",
+      "cash_dividend": "1.01209612",
       "stock_dividend_ratio": "未公告",
       "subscription_ratio": "未公告",
       "subscription_price": "未公告",
@@ -45,7 +45,8 @@
       "last_close": "38.45",
       "last_close_date": "2026-08-21",
       "mops_rechecked_on": "2026-08-22",
-      "amount_pending": "true"
+      "amount_pending": "false",
+      "amount_completed_on": "2026-12-05"
     },
     {
       "market": "MOPS",
@@ -230,30 +231,6 @@
       "last_close_date": "2026-11-13",
       "mops_rechecked_on": "2026-11-16",
       "amount_pending": "true"
-    },
-    {
-      "market": "MOPS",
-      "date": "2026-12-17",
-      "code": "3040",
-      "name": "遠見",
-      "event": "息",
-      "cash_dividend": "3.5",
-      "stock_dividend_ratio": "未公告",
-      "subscription_ratio": "未公告",
-      "subscription_price": "未公告",
-      "stock_holding_ratio": "未公告",
-      "source": "MOPS",
-      "source_url": "https://mops.twse.com.tw/mops/web/t05st02",
-      "source_title": "公告本公司訂定除息基準日",
-      "announcement_date": "115/11/23",
-      "announcement_time": "15:47:01",
-      "announcement_at": "2026-11-23T15:47:01+08:00",
-      "fetched_at": "2026-11-25T07:10:00+08:00",
-      "last_close": "22.25",
-      "last_close_date": "2026-11-24",
-      "mops_rechecked_on": "2026-11-25",
-      "amount_pending": "false",
-      "amount_completed_on": "2026-12-04"
     },
     {
       "market": "MOPS",
