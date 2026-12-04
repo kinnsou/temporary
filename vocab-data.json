@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-03T11:00:39Z",
-    "sourceCount": 719,
-    "includedCount": 711
+    "updatedAt": "2026-12-04T11:00:35Z",
+    "sourceCount": 722,
+    "includedCount": 714
   },
   "words": [
+    {
+      "word": "softly",
+      "meaning": "輕聲地",
+      "example": "Dad spoke softly so he would not wake the baby.",
+      "translation": "爸爸輕聲說話，才不會吵醒寶寶。",
+      "firstSeen": "2026-12-04",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "bakery",
+      "meaning": "麵包店",
+      "example": "We bought bread at the bakery.",
+      "translation": "我們在麵包店買了麵包。",
+      "firstSeen": "2026-12-04",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "smile",
+      "meaning": "微笑",
+      "example": "She smiled when she saw me yesterday.",
+      "translation": "她昨天看到我時笑了。",
+      "firstSeen": "2026-12-04",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "chicken",
       "meaning": "雞；雞肉",
