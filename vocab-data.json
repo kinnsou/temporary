@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-04T11:00:35Z",
-    "sourceCount": 722,
-    "includedCount": 714
+    "updatedAt": "2026-12-05T11:00:38Z",
+    "sourceCount": 725,
+    "includedCount": 717
   },
   "words": [
+    {
+      "word": "die",
+      "meaning": "死；死亡",
+      "example": "The plant died last week because it did not get enough water.",
+      "translation": "那株植物上週因為水分不足而枯死了。",
+      "firstSeen": "2026-12-05",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "finger",
+      "meaning": "手指",
+      "example": "I have a small cut on my finger.",
+      "translation": "我的手指上有一道小傷口。",
+      "firstSeen": "2026-12-05",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "fact",
+      "meaning": "事實",
+      "example": "Our teacher shared a fun fact about the moon.",
+      "translation": "老師分享了一個關於月球的有趣事實。",
+      "firstSeen": "2026-12-05",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "softly",
       "meaning": "輕聲地",
