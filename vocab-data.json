@@ -1,10 +1,41 @@
 {
   "meta": {
-    "updatedAt": "2026-12-05T11:00:38Z",
-    "sourceCount": 725,
-    "includedCount": 717
+    "updatedAt": "2026-12-06T11:00:39Z",
+    "sourceCount": 728,
+    "includedCount": 720
   },
   "words": [
+    {
+      "word": "work",
+      "meaning": "工作",
+      "example": "My dad worked at home yesterday.",
+      "translation": "我爸爸昨天在家工作。",
+      "firstSeen": "2026-12-06",
+      "pos": [
+        "v",
+        "n"
+      ]
+    },
+    {
+      "word": "eye",
+      "meaning": "眼睛",
+      "example": "I got some dust in my eye.",
+      "translation": "有灰塵跑進我的眼睛裡了。",
+      "firstSeen": "2026-12-06",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "customer",
+      "meaning": "顧客",
+      "example": "A customer bought two apples.",
+      "translation": "一位顧客買了兩顆蘋果。",
+      "firstSeen": "2026-12-06",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "die",
       "meaning": "死；死亡",
