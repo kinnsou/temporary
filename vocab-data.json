@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-06T11:00:39Z",
-    "sourceCount": 728,
-    "includedCount": 720
+    "updatedAt": "2026-12-07T11:00:40Z",
+    "sourceCount": 731,
+    "includedCount": 723
   },
   "words": [
+    {
+      "word": "worry",
+      "meaning": "擔心",
+      "example": "I worried about my math test yesterday.",
+      "translation": "我昨天很擔心數學考試。",
+      "firstSeen": "2026-12-07",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "add",
+      "meaning": "加入；加上",
+      "example": "Dad added a little salt to the soup last night.",
+      "translation": "爸爸昨晚在湯裡加了一點鹽。",
+      "firstSeen": "2026-12-07",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "grade",
+      "meaning": "成績；年級",
+      "example": "Mia got a good grade on her English test.",
+      "translation": "米婭的英文考試考得很好。",
+      "firstSeen": "2026-12-07",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "work",
       "meaning": "工作",
