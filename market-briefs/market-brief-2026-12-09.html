@@ -1,0 +1,1853 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>今日早報｜2026-12-09</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F2EDE1;
+    --paper-2: #ECE6D6;
+    --paper-3: #E5DECA;
+    --ink: #16110C;
+    --ink-2: #3E372E;
+    --ink-3: #6F665B;
+    --ink-4: #A9A095;
+    --rule: rgba(22,17,12,0.16);
+    --rule-2: rgba(22,17,12,0.08);
+    --accent: #D24322;
+    --accent-deep: #A8331A;
+    --sage: #4E6B45;
+    --display-tc: "Noto Serif TC", "Songti TC", serif;
+    --display-en: "Instrument Serif", "Times New Roman", serif;
+    --body-tc: "Noto Sans TC", -apple-system, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 80% -5%, rgba(210,67,34,0.05), transparent 45%),
+      radial-gradient(circle at -5% 110%, rgba(78,107,69,0.05), transparent 45%);
+    font-family: var(--body-tc);
+    color: var(--ink);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.07  0 0 0 0 0.05  0 0 0 0.03 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0.55;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 56px;
+    position: relative;
+  }
+
+  /* ─── Top bar ───────────────────────────────────────── */
+  .topbar {
+    border-bottom: 1px solid var(--ink);
+    padding: 18px 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .topbar .left, .topbar .right { display: flex; gap: 22px; }
+  .topbar b { color: var(--ink); font-weight: 700; }
+  .topbar .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin-right: 8px;
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* ─── Masthead ──────────────────────────────────────── */
+  .masthead {
+    padding: 48px 0 30px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 60px;
+    align-items: end;
+    border-bottom: 4px double var(--ink);
+  }
+  .masthead h1 {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 140px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .masthead .en-line {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 52px;
+    color: var(--accent);
+    line-height: 1;
+    margin-top: 10px;
+    letter-spacing: -0.01em;
+  }
+  .masthead .en-line .amp { color: var(--ink-3); }
+
+  .masthead-meta {
+    padding-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .masthead-meta .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .masthead-meta .row:last-child { border: none; padding-bottom: 0; }
+  .masthead-meta .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .masthead-meta .val {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .masthead-meta .val.tc {
+    font-family: var(--display-tc);
+    font-style: normal;
+    font-weight: 600;
+    font-size: 17px;
+  }
+
+  /* ─── Pulse ticker ──────────────────────────────────── */
+  .pulse {
+    background: var(--ink);
+    color: var(--paper);
+    margin-top: 0;
+  }
+  .pulse-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 56px;
+    display: flex;
+    gap: 44px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .pulse-item { display: inline-flex; gap: 10px; align-items: baseline; }
+  .pulse-item .lbl { color: rgba(242,237,225,0.5); text-transform: uppercase; font-size: 10px; letter-spacing: 0.16em; }
+  .pulse-item .val { color: var(--paper); font-weight: 700; font-size: 14px; }
+  .pulse-item .chg.up { color: #94C589; }
+  .pulse-item .chg.down { color: #E88A75; }
+  .pulse-divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(242,237,225,0.2);
+  }
+  .pulse-tag {
+    font-family: var(--display-en);
+    font-style: italic;
+    color: rgba(242,237,225,0.6);
+    font-size: 14px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* ─── Section header (shared) ──────────────────────── */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .section-head .left { display: flex; flex-direction: column; gap: 6px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .section-title {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .section-title .en {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 24px;
+    color: var(--ink-3);
+    margin-left: 12px;
+    letter-spacing: 0;
+  }
+  .section-head .count {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 50px;
+    line-height: 0.9;
+    color: var(--accent);
+  }
+  .section-head .count sup {
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: 30px;
+  }
+
+  /* ─── Hero strip: Market Focus ─────────────────────── */
+  .hero {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 32px;
+  }
+
+  .focus-card {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 24px;
+    padding: 44px 48px 36px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 320px;
+  }
+  .focus-card .qmark {
+    position: absolute;
+    top: -10px;
+    right: 32px;
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 220px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.85;
+  }
+  .focus-card .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(242,237,225,0.55);
+    margin-bottom: 18px;
+  }
+  .focus-card .takeaway {
+    font-family: var(--display-tc);
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    position: relative;
+    z-index: 1;
+  }
+  .focus-card .takeaway b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .focus-card .lead-body {
+    margin-top: 22px;
+    font-family: var(--body-tc);
+    font-size: 15px;
+    line-height: 1.75;
+    color: rgba(242,237,225,0.78);
+    max-width: 540px;
+    position: relative;
+    z-index: 1;
+  }
+  .focus-card .lead-body::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: rgba(242,237,225,0.3);
+    margin-bottom: 14px;
+  }
+  .focus-card .by-line {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(242,237,225,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(242,237,225,0.55);
+    text-transform: uppercase;
+  }
+
+  .hero-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .hero-stat {
+    --quote-meta: #51473F;
+    --quote-link: #873625;
+    background: var(--paper-3);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    position: relative;
+  }
+  .hero-stat.quote-up {
+    background: #E7CECA;
+    box-shadow: inset 0 0 0 1px #FF0000;
+    --quote-meta: #60433F;
+    --quote-link: #783B35;
+  }
+  .hero-stat.quote-down {
+    background: #D4DFCF;
+    box-shadow: inset 0 0 0 1px #23543B;
+    --quote-meta: #40553E;
+    --quote-link: #30563B;
+  }
+  .hero-stat .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--quote-meta);
+  }
+  .hero-stat .num {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--ink);
+    margin-top: 10px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat .num .delta {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink-2);
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .hero-stat .desc {
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .hero-stat .source-line { margin-top: 8px; font-size: 9px; letter-spacing: 0.08em; color: var(--quote-meta); }
+  .hero-stat .source-line a { color: var(--quote-link); }
+  .hero-stat .supplemental-link { margin-top: 6px; font-size: 10px; line-height: 1.35; color: var(--ink-2); }
+
+  /* ─── News grid ─────────────────────────────────────── */
+  .news-grid {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 56px;
+  }
+  .news-col h2 { margin: 0; }
+
+  .news-col.world .news-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 36px;
+  }
+  .news-item {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+  }
+  .news-item .num {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 40px;
+    line-height: 0.95;
+    color: var(--ink);
+  }
+  .news-item .num.accent { color: var(--accent); }
+  .news-item .body {
+    font-family: var(--body-tc);
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .news-item .body b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .news-item .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 10px;
+    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+  }
+
+  /* lead news item styling removed — the lead now lives in the hero card */
+
+  /* ─── Social row ────────────────────────────────────── */
+  .social {
+    margin-top: 80px;
+  }
+  .tweet-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .tweet-card {
+    background: var(--paper-3);
+    border-radius: 18px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+  .tweet-card .head { display: flex; gap: 12px; align-items: center; }
+  .tweet-card .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .tweet-card .avatar.musk { background: linear-gradient(135deg, #2A2A2A, #555); }
+  .tweet-card .avatar.trump { background: linear-gradient(135deg, #B68A2E, #8C6517); }
+  .tweet-card .avatar.saylor { background: linear-gradient(135deg, #D24322, #6B2010); }
+  .tweet-card .name-line {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .tweet-card .name {
+    font-family: var(--body-tc);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tweet-card .verified {
+    width: 14px; height: 14px;
+    color: var(--accent);
+  }
+  .tweet-card .handle {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .tweet-card .time {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .tweet-card .content {
+    font-family: var(--body-tc);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    text-wrap: pretty;
+    flex: 1;
+  }
+  .tweet-card .content b { color: var(--ink); font-weight: 700; }
+  .tweet-card .actions {
+    display: flex;
+    gap: 24px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 11px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .tweet-card .actions span {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .tweet-card .actions svg { width: 13px; height: 13px; }
+
+  /* ─── Dividend section ──────────────────────────────── */
+  .dividend {
+    margin-top: 80px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    background: var(--rule);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 36px;
+  }
+  .stat {
+    background: var(--paper);
+    padding: 28px 28px 26px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .stat .num {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 76px;
+    line-height: 0.95;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .stat .num.accent { color: var(--accent); }
+  .stat .num small {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-3);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .stat .desc {
+    font-family: var(--body-tc);
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+
+  .first-look {
+    margin-bottom: 36px;
+    padding: 14px 18px;
+    background: var(--paper-3);
+    border-radius: 10px;
+    font-family: var(--body-tc);
+    font-size: 13px;
+    color: var(--ink-3);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .first-look::before {
+    content: "→";
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 16px;
+  }
+  .first-look b { color: var(--ink); font-weight: 700; }
+
+  /* Two tables side by side */
+  .tables-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .table-block .table-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .table-block .table-sub {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .table-block .table-sub .en {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--ink-3);
+    margin-left: 8px;
+  }
+
+  table.div-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--body-tc);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  table.div-table thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--ink);
+    font-weight: 500;
+  }
+  table.div-table tbody td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule-2);
+    vertical-align: middle;
+  }
+  table.div-table tbody tr.day-break td {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+  table.div-table .date {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 700;
+    width: 50px;
+    letter-spacing: 0.02em;
+  }
+  table.div-table .ticker {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: inline-block;
+    margin-right: 8px;
+  }
+  table.div-table .name {
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 14px;
+  }
+  table.div-table .name-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  table.div-table .otc {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+  }
+  table.div-table .amt {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--ink);
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  table.div-table .amt small {
+    color: var(--ink-3);
+    font-weight: 400;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    margin-left: 2px;
+  }
+  /* tier 2 — amount ≥ 3 */
+  table.div-table .amt.tier-2 {
+    font-size: 19px;
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  /* tier 3 — amount ≥ 5 (same size as tier-2, accent color only) */
+  table.div-table .amt.tier-3 {
+    font-size: 19px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  table.div-table .amt.tier-3 small { color: var(--accent); opacity: 0.7; }
+
+  table.div-table .close {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 70px;
+  }
+  table.div-table .type-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--paper);
+    line-height: 1;
+    vertical-align: middle;
+  }
+  table.div-table .type-pill.權 { background: var(--accent); }
+
+  .table-note {
+    margin-top: 16px;
+    font-family: var(--body-tc);
+    font-size: 12px;
+    color: var(--ink-3);
+    padding: 12px 14px;
+    background: var(--paper-3);
+    border-radius: 8px;
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .table-note::before {
+    content: "→";
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+  .table-note b { color: var(--ink); font-weight: 700; }
+
+  /* ─── Footer ───────────────────────────────────────── */
+  .footer {
+    margin-top: 120px;
+    padding: 48px 0 64px;
+    text-align: center;
+    border-top: 4px double var(--ink);
+  }
+  .footer .end-mark {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 42px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .footer .source {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 16px;
+  }
+  .footer .colophon {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+
+  /* ─── Ornament ─────────────────────────────────────── */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 64px 0 0;
+    color: var(--ink-3);
+  }
+  .ornament .line { flex: 1; height: 1px; background: var(--rule); max-width: 380px; }
+  .ornament .glyph {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 28px;
+    color: var(--accent);
+  }
+
+
+
+  /* Unified responsive production layer */
+  a { color: var(--accent-deep); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .source-line { margin-top: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--ink-3); line-height: 1.45; }
+  .source-line a { font-weight: 700; }
+  .quality-note { margin-top: 18px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: rgba(242,237,225,.58); text-transform: uppercase; }
+  .no-fill { color: var(--ink-3); font-style: italic; }
+  .news-item .body .impact { color: var(--accent-deep); font-weight: 700; }
+  .tweet-card .content .warn { color: var(--ink-3); font-style: italic; }
+  @media (max-width: 980px) {
+    .container { max-width: 100%; padding: 0 22px; }
+    .topbar { gap: 12px; align-items: flex-start; }
+    .topbar, .topbar .left, .topbar .right { flex-direction: column; }
+    .masthead { grid-template-columns: 1fr; gap: 22px; padding: 32px 0 22px; }
+    .masthead h1 { font-size: clamp(58px, 18vw, 86px); }
+    .masthead .en-line { font-size: 34px; }
+    .pulse-inner { padding: 12px 22px; overflow-x: auto; gap: 18px; }
+    .pulse-divider, .pulse-tag { display: none; }
+    .hero { grid-template-columns: 1fr; margin-top: 30px; gap: 18px; }
+    .hero-side { grid-template-columns: 1fr; gap: 12px; }
+    .focus-card { min-height: auto; padding: 30px 26px; border-radius: 20px; }
+    .focus-card .qmark { font-size: 130px; right: 18px; opacity: .45; }
+    .focus-card .takeaway { font-size: 29px; }
+    .focus-card .lead-body { font-size: 17px; line-height: 1.95; }
+    .hero-stat .num { font-size: 42px; }
+    .hero-stat .desc { font-size: 14.5px; line-height: 1.85; }
+    .news-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; }
+    .news-col.world .news-items { grid-template-columns: 1fr; }
+    .news-item .body { font-size: 16.5px; line-height: 2; }
+    .section-head { align-items: flex-start; gap: 14px; }
+    .section-title { font-size: 34px; }
+    .section-head .count { font-size: 38px; }
+    .tweet-row { grid-template-columns: 1fr; }
+    .tweet-card .content { font-size: 16.5px; line-height: 1.95; }
+    .social, .dividend { margin-top: 56px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--rule); padding: 22px; }
+    .stat:last-child { border-bottom: none; }
+    .stat .num { font-size: 54px; }
+    .tables-row { grid-template-columns: 1fr; gap: 36px; }
+    .table-block { overflow-x: auto; }
+    .first-look, .table-note { font-size: 14px; }
+    table.div-table { min-width: 520px; font-size: 15px; }
+    table.div-table .name { font-size: 16px; }
+    table.div-table .amt, table.div-table .close { font-size: 15px; }
+    .footer { margin-top: 70px; }
+  }
+</style>
+<style>
+.signals { margin-top: 80px; }
+.signals .stat .num.zero { color: var(--ink-4); }
+.signals table.div-table .strat { font-family: var(--body-tc); font-size: 13px; font-weight: 700; color: var(--ink); width: 108px; white-space: nowrap; }
+.signals table.div-table .hint { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.signals table.div-table .close { width: 92px; white-space: nowrap; }
+.signals table.div-table .sync { display: inline-block; font-family: var(--body-tc); font-size: 10px; font-weight: 700; line-height: 1.3; padding: 2px 6px; border-radius: 3px; background: var(--accent); color: var(--paper); letter-spacing: 0.04em; white-space: nowrap; }
+.signals .table-note .sync-note { margin-top: 6px; }
+.signals table.div-table .chg { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 500; }
+.signals table.div-table .chg.up { color: #C0392B; }
+.signals table.div-table .chg.down { color: #23543B; }
+.signals table.div-table .chg.flat { color: var(--ink-3); }
+.signals .midday-fail { margin: 10px 0 4px; font-family: var(--body-tc); font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+@media (max-width: 980px) {
+  .signals { margin-top: 56px; }
+  .signals .table-block { overflow-x: visible; }
+  .signals table.div-table { min-width: 0; }
+  .signals table.div-table thead { display: none; }
+  .signals table.div-table tbody tr { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule-2); }
+  .signals table.div-table tbody tr.day-break { padding-top: 24px; }
+  .signals table.div-table tbody tr.day-break td { border-top: 0; padding-top: 0; }
+  .signals table.div-table tbody td { padding: 0; border: 0; }
+  .signals table.div-table td.strat { grid-row: 1; grid-column: 1 / -1; width: auto; padding-bottom: 8px; font-size: 14px; color: var(--accent); }
+  .signals table.div-table td.strat:empty { display: none; }
+  .signals table.div-table td.namec { grid-row: 2; grid-column: 1; }
+  .signals table.div-table td.hint { grid-row: 3; grid-column: 1; padding-top: 6px; font-size: 14px; }
+  .signals table.div-table td.close { grid-row: 2 / span 2; grid-column: 2; width: auto; align-self: center; font-size: 16px; }
+  .signals table.div-table .chg { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="left">
+      <span><span class="dot"></span>Morning · 07:00 TPE</span>
+      <span>Official market brief</span>
+    </div>
+    <div class="right">
+      <span>2026-12-09</span>
+      <span><b>TWSE / TPEx</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <header class="masthead">
+    <div>
+      <h1>新聞摘要</h1>
+      <p class="en-line">Market <span class="amp">&amp;</span> Brief</p>
+    </div>
+    <div class="masthead-meta">
+      <div class="row"><span class="label">Date</span><span class="val">Wednesday, 09 December 2026</span></div>
+      <div class="row"><span class="label">中文日期</span><span class="val tc">二〇二六年十二月九日　星期三</span></div>
+      <div class="row"><span class="label">Edition</span><span class="val">Daily Express</span></div>
+    </div>
+  </header>
+</div>
+
+<section class="pulse">
+  <div class="pulse-inner">
+    <span class="pulse-item"><span class="lbl">World</span><span class="val">6則</span></span>
+    <span class="pulse-divider"></span>
+    <span class="pulse-item"><span class="lbl">Taiwan</span><span class="val">3則</span></span>
+    <span class="pulse-divider"></span>
+    <span class="pulse-item"><span class="lbl">TX Night 05:00</span><span class="val">38942</span></span>
+    <span class="pulse-divider"></span>
+    <span class="pulse-item"><span class="lbl">BTC</span><span class="val">US$47,401</span></span>
+    <span class="pulse-tag">台股早報</span>
+  </div>
+</section>
+
+<div class="container">
+  <section class="hero">
+    <div class="focus-card">
+      <div class="qmark">&quot;</div>
+      <div>
+        <div class="label">Lead · 早報主結論</div>
+        <div class="takeaway">羅曼太空望遠鏡首批影像亮相，銀河核心入鏡三億顆恆星</div>
+        <div class="lead-body">美國太空總署在舊金山的美國地球物理聯盟年會公開羅曼太空望遠鏡首批影像，其中一幅以二十八個視野拼接成逾百億像素的銀河核心全景，收錄約三億顆恆星。羅曼的視野約為哈伯望遠鏡的一百倍，首批影像也捕捉到大麥哲倫星系的恆星與氣體結構，展現它以大範圍巡天研究暗能量、暗物質及搜尋系外行星的能力。 來源：半島電視台 日期：2026-12-08 URL</div>
+      </div>
+      <div class="by-line"><span>半島電視台，2026-12-08 / 中央社 Focus Taiwan，2026-12-08</span><span>Morning · 01 / 03</span></div>
+    </div>
+    <div class="hero-side">
+      <div class="hero-stat quote-up" role="group" title="TX Night · 昨夜盤 05:00，較 2026-12-08 早報上漲；數字旁為期交所公布的漲跌">
+        <div class="lbl">TX Night · 昨夜盤 05:00</div>
+        <div class="num">38942<span class="delta">▼-101 / ▼-0.26%</span></div>
+        <div class="desc">TX 202612 盤後交易最後成交價，▼-101 / ▼-0.26%，成交量 30229 口。</div>
+        <div class="source-line">SOURCE · <a href="https://www.taifex.com.tw/cht/3/futDailyMarketReport?queryType=2&amp;marketCode=2&amp;commodity_id=TX&amp;queryDate=2026/12/09">TAIFEX</a></div>
+        
+      </div><div class="hero-stat quote-down" role="group" title="BTC · 早報製作時，較 2026-12-08 早報下跌">
+        <div class="lbl">BTC · 早報製作時</div>
+        <div class="num">US$47,401</div>
+        <div class="desc">擷取時間 07:10 TPE</div>
+        <div class="source-line">SOURCE · <a href="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&amp;vs_currencies=usd">CoinGecko</a></div>
+        
+      </div><div class="hero-stat quote-down" role="group" title="Gold · 現貨金，較 2026-12-08 早報下跌">
+        <div class="lbl">Gold · 現貨金</div>
+        <div class="num">US$3,759.04</div>
+        <div class="desc">現貨金／美元每盎司</div>
+        <div class="source-line">SOURCE · <a href="https://api.gold-api.com/price/XAU">Gold API</a></div>
+        
+      </div><div class="hero-stat" role="group" title="布蘭特原油，較 2026-12-08 早報持平">
+        <div class="lbl">布蘭特原油</div>
+        <div class="num">US$98.28</div>
+        <div class="desc">美元每桶 · 最近資料日 2026-12-01</div>
+        <div class="source-line">SOURCE · <a href="https://www.eia.gov/dnav/pet/hist/rbrteD.htm">U.S. EIA</a></div>
+        <div class="supplemental-link">IMF PortWatch · 12/06：2 艘</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="news-grid">
+    <div class="news-col world">
+      <div class="section-head"><div class="left"><div class="eyebrow">World · Headlines</div><div class="section-title">國際<span class="en">World</span></div></div><div class="count">6<sup>則</sup></div></div>
+      <div class="news-items">        <article class="news-item">
+          <div class="num accent">01</div>
+          <div>
+            <div class="body"><b>印尼巴布亞動亂後，軍方撤離逾三千六百人。</b>印尼空軍表示，已從巴布亞省瓦梅納空運撤離三千六百六十四名平民，安置到巴布亞、爪哇及蘇拉威西各地。上週的動亂造成約六十人死亡，人權組織呼籲展開獨立調查。</div>
+            <div class="tag">半島電視台，2026-12-08</div>
+            <div class="source-line">SOURCE · <a href="https://www.aljazeera.com/news/2026/12/8/indonesia-evacuates-more-than-3600-from-riot-hit-city-in-papua">半島電視台，2026-12-08</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">02</div>
+          <div>
+            <div class="body"><b>英國明年五月起限制未滿十六歲者使用社群平台。</b>英國政府宣布，禁令將於二○二七年五月二十六日生效，受規管平台須驗證使用者年齡。違規最高可罰一千八百萬英鎊或符合規定的全球營收一成，以較高者為準。</div>
+            <div class="tag">半島電視台，2026-12-08</div>
+            <div class="source-line">SOURCE · <a href="https://www.aljazeera.com/news/2026/12/8/uk-to-enforce-under-16-social-media-ban-from-may-2027">半島電視台，2026-12-08</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">03</div>
+          <div>
+            <div class="body"><b>美國國安局稱與人工智慧業者合作防範外國間諜。</b>美國國安局表示，正協助人工智慧公司防範鎖定其技術與人員的外國間諜，並稱合作不會拖慢技術發展。這番說法回應了媒體關於該局考慮限制人工智慧輔助密碼學研究的報導。</div>
+            <div class="tag">Taiwan · Security</div>
+            <div class="source-line">SOURCE · <a href="https://www.cna.com.tw/news/aopl/202612090009.aspx">中央社，2026-12-09</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">04</div>
+          <div>
+            <div class="body"><b>歐加修－寇蒂茲表態角逐二○二八年紐約州聯邦參議員。</b>美國民主黨眾議員歐加修－寇蒂茲宣布有意角逐紐約州聯邦參議員，預計明年正式啟動競選。現任參議員舒默已宣布不再尋求連任，民主黨將角逐這個沒有現任者參選的席位。</div>
+            <div class="tag">半島電視台，2026-12-08</div>
+            <div class="source-line">SOURCE · <a href="https://www.aljazeera.com/news/2026/12/8/aoc-announces-2028-senate-bid-following-schumer-retirement-news">半島電視台，2026-12-08</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">05</div>
+          <div>
+            <div class="body"><b>國際油價小漲，布倫特原油收每桶九十點七五美元。</b>紐約西德州中級原油一月期貨漲百分之零點八六，收每桶八十二點二九美元；倫敦布倫特原油二月期貨漲百分之零點九六，收每桶九十點七五美元。波斯灣油輪遇襲引發疑慮，但交投清淡限制漲幅。</div>
+            <div class="tag">Middle East · Energy</div>
+            <div class="source-line">SOURCE · <a href="https://www.cna.com.tw/news/afe/202612090010.aspx">中央社，2026-12-09</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">06</div>
+          <div>
+            <div class="body"><b>巴西擬向大型科技公司課稅，海外總部企業也納入。</b>巴西政府提出財政方案，擬向在巴西營運的大型科技公司徵稅，不以總部所在地為限。科技業新稅、提高銀行稅負及調整農業所得課稅合計預計增加一百八十億巴西雷亞爾稅收。</div>
+            <div class="tag">半島電視台，2026-12-08</div>
+            <div class="source-line">SOURCE · <a href="https://www.aljazeera.com/news/2026/12/8/brazil-proposes-tax-on-big-tech-companies">半島電視台，2026-12-08</a></div>
+          </div>
+        </article></div>
+    </div>
+    <div class="news-col local">
+      <div class="section-head"><div class="left"><div class="eyebrow">Taiwan · Headlines</div><div class="section-title">台灣<span class="en">Taiwan</span></div></div><div class="count">3<sup>則</sup></div></div>
+      <div class="news-items">        <article class="news-item">
+          <div class="num accent">01</div>
+          <div>
+            <div class="body"><b>衛福部估兒童健康照護五年需一百五十七點二億元。</b>衛福部提出六歲以下兒童健康照護經費規劃，估計二○二六至二○三○年共需新台幣一百五十七點二億元，並建議建立穩定財源。經費以口腔健康、兒童發展及社區照護為主。</div>
+            <div class="tag">中央社 Focus Taiwan，2026-12-08</div>
+            <div class="source-line">SOURCE · <a href="https://focustaiwan.tw/politics/202612080027">中央社 Focus Taiwan，2026-12-08</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">02</div>
+          <div>
+            <div class="body"><b>首批兩架 MQ-9B 無人機正式移交空軍。</b>空軍在花蓮基地舉行交接典禮，接收向美國採購的四架 MQ-9B 無人機中的首批兩架。空軍接下來將進行人員訓練、維護及系統整合，以增強空中情蒐與監偵能力。</div>
+            <div class="tag">War · Security</div>
+            <div class="source-line">SOURCE · <a href="https://focustaiwan.tw/politics/202612080024">中央社 Focus Taiwan，2026-12-08</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">03</div>
+          <div>
+            <div class="body"><b>台股反彈九十點，成交金額縮至六千零七十七億元。</b>電子股盤中回穩，加權指數收三萬八千九百七十六點八一點，上漲九十點五三點。成交金額由前一交易日的六千九百一十四點一億元降至六千零七十七點一億元，市場觀望黃仁勳赴美國眾議院閉門聽證。</div>
+            <div class="tag">Taiwan · Markets</div>
+            <div class="source-line">SOURCE · <a href="https://focustaiwan.tw/business/202612080017">中央社 Focus Taiwan，2026-12-08</a></div>
+          </div>
+        </article></div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="social">
+    <div class="section-head"><div class="left"><div class="eyebrow">Social · Topic Voices</div><div class="section-title">話題人物<span class="en">Voices</span></div></div><div class="count">3<sup>位</sup></div></div>
+    <div class="tweet-row">      <article class="tweet-card">
+        <div class="head">
+          <div class="avatar musk">Z</div>
+          <div class="name-line"><span class="name">Volodymyr Zelenskyy</span><span class="handle">Ukraine President</span></div>
+          <span class="time">12/09 01:09</span>
+        </div>
+        <div class="content"><b>與芬蘭衛星及通訊業者商談合作：</b>烏克蘭總統澤倫斯基表示，他與芬蘭總統史塔布會晤衛星業者 ICEYE 及通訊設備商諾基亞的主管，商談可供烏克蘭運用的技術，雙方團隊同意保持聯繫。他將衛星和行動通訊合作連結到歐洲自主太空能力及區域安全。</div>
+        <div class="source-line">FIRST PARTY · <a href="https://x.com/ZelenskyyUa/status/2130348995784450424">X @ZelenskyyUa，2026-12-09</a></div>
+      </article>      <article class="tweet-card">
+        <div class="head">
+          <div class="avatar saylor">亞</div>
+          <div class="name-line"><span class="name">亞瑟・海斯</span><span class="handle">@CryptoHayes</span></div>
+          <span class="time">12/08 12:39</span>
+        </div>
+        <div class="content"><b>Flop Labs 調降手續費後交易吞吐量提升：</b>海斯表示，Flop Labs 近期調降交易手續費後，交易吞吐量已提高。他也表示將引入影音人工智慧模型，讓創作者能免費使用運算資源。</div>
+        <div class="source-line">FIRST PARTY · <a href="https://x.com/CryptoHayes/status/2130160378126770574">X @CryptoHayes，2026-12-08</a></div>
+      </article>      <article class="tweet-card">
+        <div class="head">
+          <div class="avatar saylor">趙</div>
+          <div class="name-line"><span class="name">趙長鵬</span><span class="handle">@cz_binance</span></div>
+          <span class="time">12/08 15:26</span>
+        </div>
+        <div class="content"><b>已透過律師捐出兩萬美元：</b>趙長鵬表示已透過律師捐出兩萬美元。他稍早發文說明會捐款援助紐約地鐵命案死者梁傑才的妻子、兒子及母親。</div>
+        <div class="source-line">FIRST PARTY · <a href="https://x.com/cz_binance/status/2130202285020192879">X @cz_binance，2026-12-08</a></div>
+      </article></div>
+  </section>
+</div>
+
+<div class="container"><div class="ornament"><div class="line"></div><div class="glyph">§</div><div class="line"></div></div></div>
+
+<div class="container">
+  <section class="signals">
+    <div class="section-head"><div class="left"><div class="eyebrow">Strategy · Chart signals</div><div class="section-title">台股策略訊號<span class="en">Signals</span></div></div><div class="count">100<sup>檔</sup></div></div>
+    <div class="stats"><div class="stat"><div class="lbl">Bottoming</div><div class="num zero">0<small>檔</small></div><div class="desc">築底｜從約 514 檔裡挑</div></div><div class="stat"><div class="lbl">Resonance Breakout</div><div class="num zero">0<small>檔</small></div><div class="desc">多頭共振突破｜從約 546 檔裡挑</div></div><div class="stat"><div class="lbl">Star Point</div><div class="num">100<small>檔</small></div><div class="desc">星位｜從約 546 檔裡挑</div></div></div>
+    <div class="table-block">
+      <div class="table-title">Previous close · 12/08</div>
+      <div class="table-sub">12/08（二）收盤後出現訊號的個股</div>
+      <table class="div-table"><thead><tr><th>策略</th><th>代號 / 名稱</th><th>線型</th><th style="text-align:right;">收盤</th></tr></thead><tbody>
+            <tr class="">
+              <td class="strat">星位</td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1303</span><span class="name">南亞</span></span></td>
+              <td class="hint">已在 1H 回踩到 239 成交（09:45）｜跌破 236.26 作廢（當天已跌破）</td>
+              <td class="close">233.5<span class="chg down">-1.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1326</span><span class="name">台化</span></span></td>
+              <td class="hint">已在 1H 回踩到 62 成交（10:15）｜跌破 60.54 作廢</td>
+              <td class="close">61.8<span class="chg up">+0.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1560</span><span class="name">中砂</span></span></td>
+              <td class="hint">已在 1H 回踩到 724 成交（09:15）｜跌破 694.3 作廢（當天已跌破）</td>
+              <td class="close">700<span class="chg down">-2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1717</span><span class="name">長興</span></span></td>
+              <td class="hint">已在 1H 回踩到 51 成交（09:15）｜跌破 49.75 作廢</td>
+              <td class="close">52.1<span class="chg up">+3.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1727</span><span class="name">中華化</span></span></td>
+              <td class="hint">已在 1H 回踩到 69.4 成交（11:30）｜跌破 65.93 作廢</td>
+              <td class="close">69.5<span class="chg up">+2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1809</span><span class="name">中釉</span></span></td>
+              <td class="hint">已在 1H 回踩到 31.35 成交（09:45）｜跌破 30.32 作廢</td>
+              <td class="close">31.7<span class="chg up">+2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2049</span><span class="name">上銀</span></span></td>
+              <td class="hint">已在 1H 回踩到 314 成交（09:30）｜跌破 290.21 作廢</td>
+              <td class="close">311.5<span class="chg up">+3.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2233</span><span class="name">宇隆</span></span></td>
+              <td class="hint">已在 1H 回踩到 92.9 成交（11:45）｜跌破 88.51 作廢</td>
+              <td class="close">92.8<span class="chg up">+2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2305</span><span class="name">全友</span></span></td>
+              <td class="hint">已在 1H 回踩到 31.35 成交（09:15）｜跌破 30.07 作廢</td>
+              <td class="close">31.25<span class="chg up">+0.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2316</span><span class="name">楠梓電</span></span></td>
+              <td class="hint">已在 1H 回踩到 121 成交（12:00）｜跌破 112.89 作廢</td>
+              <td class="close">121.5<span class="chg up">+2.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2317</span><span class="name">鴻海</span></span></td>
+              <td class="hint">已在 1H 回踩到 216 成交（09:15）｜跌破 210.79 作廢</td>
+              <td class="close">217<span class="chg up">+1.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2323</span><span class="name">中環</span></span></td>
+              <td class="hint">已在 1H 回踩到 10.7 成交（09:45）｜跌破 10.34 作廢</td>
+              <td class="close">10.75<span class="chg up">+2.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2337</span><span class="name">旺宏</span></span></td>
+              <td class="hint">已在 1H 回踩到 67.3 成交（09:15）｜跌破 64.14 作廢</td>
+              <td class="close">67.3<span class="chg up">+0.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2340</span><span class="name">台亞</span></span></td>
+              <td class="hint">已在 1H 回踩到 30.4 成交（09:15）｜跌破 29.32 作廢</td>
+              <td class="close">31.3<span class="chg up">+3.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2351</span><span class="name">順德</span></span></td>
+              <td class="hint">已在 1H 回踩到 115.5 成交（12:00）｜跌破 110.89 作廢</td>
+              <td class="close">117.5<span class="chg up">+2.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2352</span><span class="name">佳世達</span></span></td>
+              <td class="hint">已在 1H 回踩到 25.6 成交（12:00）｜跌破 24.98 作廢</td>
+              <td class="close">25.8<span class="chg up">+2.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2368</span><span class="name">金像電</span></span></td>
+              <td class="hint">已在 1H 回踩到 791 成交（11:00）｜跌破 746.25 作廢</td>
+              <td class="close">787<span class="chg up">+0.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2375</span><span class="name">凱美</span></span></td>
+              <td class="hint">已在 1H 回踩到 84.3 成交（09:30）｜跌破 81.02 作廢</td>
+              <td class="close">84.4<span class="chg up">+1.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2402</span><span class="name">毅嘉</span></span></td>
+              <td class="hint">已在 1H 回踩到 42 成交（09:30）｜跌破 40.56 作廢</td>
+              <td class="close">42.3<span class="chg up">+2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2428</span><span class="name">興勤</span></span></td>
+              <td class="hint">已在 1H 回踩到 152 成交（09:30）｜跌破 147.85 作廢</td>
+              <td class="close">154.5<span class="chg up">+2.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2436</span><span class="name">偉詮電</span></span></td>
+              <td class="hint">已在 1H 回踩到 47.2 成交（10:15）｜跌破 46 作廢</td>
+              <td class="close">47.25<span class="chg up">+0.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2439</span><span class="name">美律</span></span></td>
+              <td class="hint">已在 1H 回踩到 57.6 成交（09:15）｜跌破 56.84 作廢｜類股熱：通信網路類</td>
+              <td class="close">57.2<span class="chg down">-0.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2453</span><span class="name">凌群</span></span></td>
+              <td class="hint">已在 1H 回踩到 61.6 成交（09:45）｜跌破 58.44 作廢｜類股熱：資訊服務類</td>
+              <td class="close">62.2<span class="chg up">+1.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2455</span><span class="name">全新</span></span></td>
+              <td class="hint">已在 1H 回踩到 319 成交（09:45）｜跌破 298.2 作廢｜類股熱：通信網路類</td>
+              <td class="close">332.5<span class="chg up">+6.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2467</span><span class="name">志聖</span></span></td>
+              <td class="hint">已在 1H 回踩到 251 成交（09:30）｜跌破 239.76 作廢</td>
+              <td class="close">255<span class="chg up">+2.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2472</span><span class="name">立隆電</span></span></td>
+              <td class="hint">已在 1H 回踩到 141 成交（09:30）｜跌破 135.36 作廢</td>
+              <td class="close">142<span class="chg up">+1.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2478</span><span class="name">大毅</span></span></td>
+              <td class="hint">已在 1H 回踩到 86.1 成交（09:45）｜跌破 81.42 作廢</td>
+              <td class="close">85.6<span class="chg up">+2.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2480</span><span class="name">敦陽科</span></span></td>
+              <td class="hint">已在 1H 回踩到 189.5 成交（11:00）｜跌破 177.82 作廢｜類股熱：資訊服務類</td>
+              <td class="close">188.5<span class="chg up">+0.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2484</span><span class="name">希華</span></span></td>
+              <td class="hint">已在 1H 回踩到 56.9 成交（09:15）｜跌破 55.34 作廢</td>
+              <td class="close">59.7<span class="chg up">+6.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2486</span><span class="name">一詮</span></span></td>
+              <td class="hint">已在 1H 回踩到 136.5 成交（10:15）｜跌破 129.87 作廢</td>
+              <td class="close">138<span class="chg up">+0.7%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2493</span><span class="name">揚博</span></span></td>
+              <td class="hint">已在 1H 回踩到 131 成交（11:45）｜跌破 121.88 作廢</td>
+              <td class="close">131<span class="chg up">+1.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2887</span><span class="name">台新新光金</span></span></td>
+              <td class="hint">已在 1H 回踩到 32.2 成交（11:30）｜跌破 31.27 作廢</td>
+              <td class="close">32<span class="chg up">+0.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3008</span><span class="name">大立光</span></span></td>
+              <td class="hint">已在 1H 回踩到 4145 成交（09:15）｜跌破 3986 作廢</td>
+              <td class="close">4230<span class="chg up">+3.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3010</span><span class="name">華立</span></span></td>
+              <td class="hint">已在 1H 回踩到 107 成交（13:00）｜跌破 103.9 作廢</td>
+              <td class="close">107.5<span class="chg up">+1.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3017</span><span class="name">奇鋐</span></span></td>
+              <td class="hint">已在 1H 回踩到 2570 成交（09:30）｜跌破 2437.6 作廢</td>
+              <td class="close">2615<span class="chg up">+1.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3028</span><span class="name">增你強</span></span></td>
+              <td class="hint">已在 1H 回踩到 53.2 成交（10:15）｜跌破 51.95 作廢</td>
+              <td class="close">53.2<span class="chg up">+0.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3042</span><span class="name">晶技</span></span></td>
+              <td class="hint">已在 1H 回踩到 123.5 成交（09:30）｜跌破 119.88 作廢</td>
+              <td class="close">126.5<span class="chg up">+2.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3044</span><span class="name">健鼎</span></span></td>
+              <td class="hint">已在 1H 回踩到 482.5 成交（11:00）｜跌破 460.54 作廢</td>
+              <td class="close">485.5<span class="chg up">+1.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3094</span><span class="name">聯傑</span></span></td>
+              <td class="hint">已在 1H 回踩到 35.4 成交（10:00）｜跌破 33.97 作廢</td>
+              <td class="close">35.4<span class="chg up">+1.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3167</span><span class="name">大量</span></span></td>
+              <td class="hint">已在 1H 回踩到 640 成交（10:00）｜跌破 634.37 作廢（當天已跌破）</td>
+              <td class="close">632<span class="chg down">-1.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3209</span><span class="name">全科</span></span></td>
+              <td class="hint">已在 1H 回踩到 44.5 成交（10:15）｜跌破 43.11 作廢</td>
+              <td class="close">44.8<span class="chg up">+2.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3231</span><span class="name">緯創</span></span></td>
+              <td class="hint">已在 1H 回踩到 158 成交（10:15）｜跌破 153.85 作廢</td>
+              <td class="close">159<span class="chg up">+1.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3376</span><span class="name">新日興</span></span></td>
+              <td class="hint">已在 1H 回踩到 81 成交（12:00）｜跌破 77.62 作廢</td>
+              <td class="close">81.5<span class="chg up">+1.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3450</span><span class="name">聯鈞</span></span></td>
+              <td class="hint">已在 1H 回踩到 281 成交（09:45）｜跌破 277.72 作廢</td>
+              <td class="close">290<span class="chg up">+3.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3543</span><span class="name">州巧</span></span></td>
+              <td class="hint">已在 1H 回踩到 41.2 成交（09:15）｜跌破 40.26 作廢</td>
+              <td class="close">42.3<span class="chg up">+3.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3583</span><span class="name">辛耘</span></span></td>
+              <td class="hint">已在 1H 回踩到 420 成交（10:45）｜跌破 393.61 作廢</td>
+              <td class="close">416<span class="chg down">-1.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3653</span><span class="name">健策</span></span></td>
+              <td class="hint">已在 1H 回踩到 4665 成交（12:00）｜跌破 4245.8 作廢</td>
+              <td class="close">4880<span class="chg up">+6.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4764</span><span class="name">雙鍵</span></span></td>
+              <td class="hint">已在 1H 回踩到 92.7 成交（09:30）｜跌破 87.81 作廢</td>
+              <td class="close">92.5<span class="chg down">-0.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4770</span><span class="name">上品</span></span></td>
+              <td class="hint">已在 1H 回踩到 240 成交（09:15）｜跌破 231.77 作廢</td>
+              <td class="close">244.5<span class="chg up">+2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4906</span><span class="name">正文</span></span></td>
+              <td class="hint">已在 1H 回踩到 30.6 成交（10:15）｜跌破 29.17 作廢｜類股熱：通信網路類</td>
+              <td class="close">30.95<span class="chg up">+4.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4927</span><span class="name">泰鼎-KY</span></span></td>
+              <td class="hint">已在 1H 回踩到 43.65 成交（10:45）｜跌破 42.11 作廢</td>
+              <td class="close">44.05<span class="chg up">+2.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4958</span><span class="name">臻鼎-KY</span></span></td>
+              <td class="hint">已在 1H 回踩到 366 成交（10:30）｜跌破 344.65 作廢</td>
+              <td class="close">366</td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4977</span><span class="name">眾達-KY</span></span></td>
+              <td class="hint">已在 1H 回踩到 123 成交（09:45）｜跌破 116.38 作廢｜類股熱：通信網路類</td>
+              <td class="close">127.5<span class="chg up">+3.7%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4989</span><span class="name">榮科</span></span></td>
+              <td class="hint">已在 1H 回踩到 44.4 成交（09:30）｜跌破 42.31 作廢</td>
+              <td class="close">45.45<span class="chg up">+3.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">5285</span><span class="name">界霖</span></span></td>
+              <td class="hint">已在 1H 回踩到 64.3 成交（10:00）｜跌破 62.24 作廢</td>
+              <td class="close">65.3<span class="chg up">+2.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6155</span><span class="name">鈞寶</span></span></td>
+              <td class="hint">已在 1H 回踩到 42.3 成交（09:30）｜跌破 40.96 作廢</td>
+              <td class="close">42.4<span class="chg up">+0.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6166</span><span class="name">凌華</span></span></td>
+              <td class="hint">已在 1H 回踩到 100.5 成交（10:30）｜跌破 90.01 作廢</td>
+              <td class="close">102.5<span class="chg up">+9.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6168</span><span class="name">宏齊</span></span></td>
+              <td class="hint">已在 1H 回踩到 23.7 成交（10:00）｜跌破 22.98 作廢</td>
+              <td class="close">23.85<span class="chg up">+1.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6176</span><span class="name">瑞儀</span></span></td>
+              <td class="hint">已在 1H 回踩到 71.3 成交（10:15）｜跌破 69.83 作廢</td>
+              <td class="close">72.2<span class="chg up">+1.7%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6239</span><span class="name">力成</span></span></td>
+              <td class="hint">已在 1H 回踩到 201.5 成交（09:15）｜跌破 196.8 作廢</td>
+              <td class="close">205.5<span class="chg up">+3.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6257</span><span class="name">矽格</span></span></td>
+              <td class="hint">已在 1H 回踩到 146.5 成交（09:15）｜跌破 142.36 作廢</td>
+              <td class="close">151<span class="chg up">+3.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6271</span><span class="name">同欣電</span></span></td>
+              <td class="hint">已在 1H 回踩到 200 成交（09:30）｜跌破 191.81 作廢</td>
+              <td class="close">203<span class="chg up">+2.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6412</span><span class="name">群電</span></span></td>
+              <td class="hint">已在 1H 回踩到 52.5 成交（12:00）｜跌破 50.55 作廢</td>
+              <td class="close">52.6<span class="chg up">+2.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6438</span><span class="name">迅得</span></span></td>
+              <td class="hint">已在 1H 回踩到 134 成交（09:15）｜跌破 129.87 作廢</td>
+              <td class="close">135<span class="chg up">+1.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6449</span><span class="name">鈺邦</span></span></td>
+              <td class="hint">已在 1H 回踩到 126 成交（10:45）｜跌破 120.88 作廢</td>
+              <td class="close">125<span class="chg down">-0.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6525</span><span class="name">捷敏-KY</span></span></td>
+              <td class="hint">已在 1H 回踩到 96.2 成交（11:00）｜跌破 91.71 作廢</td>
+              <td class="close">96.1<span class="chg up">+2.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6669</span><span class="name">緯穎</span></span></td>
+              <td class="hint">已在 1H 回踩到 1450 成交（09:15）｜跌破 1403.6 作廢</td>
+              <td class="close">1505<span class="chg up">+4.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6689</span><span class="name">伊雲谷</span></span></td>
+              <td class="hint">已在 1H 回踩到 63.4 成交（09:30）｜跌破 60.44 作廢</td>
+              <td class="close">63.3<span class="chg down">-0.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6706</span><span class="name">惠特</span></span></td>
+              <td class="hint">已在 1H 回踩到 96.6 成交（11:00）｜跌破 92.61 作廢</td>
+              <td class="close">101.5<span class="chg up">+7.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6715</span><span class="name">嘉基</span></span></td>
+              <td class="hint">已在 1H 回踩到 275.5 成交（11:15）｜跌破 247.75 作廢</td>
+              <td class="close">276<span class="chg up">+0.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6770</span><span class="name">力積電</span></span></td>
+              <td class="hint">已在 1H 回踩到 49.8 成交（09:15）｜跌破 48.15 作廢</td>
+              <td class="close">51.2<span class="chg up">+3.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6789</span><span class="name">采鈺</span></span></td>
+              <td class="hint">已在 1H 回踩到 325.5 成交（09:30）｜跌破 314.69 作廢</td>
+              <td class="close">328.5<span class="chg up">+1.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6861</span><span class="name">睿生光電</span></span></td>
+              <td class="hint">已在 1H 回踩到 146 成交（10:15）｜跌破 141.86 作廢</td>
+              <td class="close">145.5<span class="chg down">-0.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6933</span><span class="name">AMAX-KY</span></span></td>
+              <td class="hint">已在 1H 回踩到 251 成交（11:00）｜跌破 234.76 作廢</td>
+              <td class="close">248<span class="chg down">-1.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6944</span><span class="name">兆聯實業</span></span></td>
+              <td class="hint">已在 1H 回踩到 570 成交（12:00）｜跌破 534.47 作廢</td>
+              <td class="close">573<span class="chg up">+4.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">7788</span><span class="name">松川精密</span></span></td>
+              <td class="hint">已在 1H 回踩到 196.5 成交（09:15）｜跌破 189.81 作廢</td>
+              <td class="close">195.5<span class="chg up">+0.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8033</span><span class="name">雷虎</span></span></td>
+              <td class="hint">已在 1H 回踩到 107.5 成交（09:15）｜跌破 104.4 作廢</td>
+              <td class="close">109.5<span class="chg up">+2.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8081</span><span class="name">致新</span></span></td>
+              <td class="hint">已在 1H 回踩到 221 成交（11:00）｜跌破 211.79 作廢</td>
+              <td class="close">218<span class="chg up">+1.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8110</span><span class="name">華東</span></span></td>
+              <td class="hint">已在 1H 回踩到 31.15 成交（09:30）｜跌破 29.97 作廢</td>
+              <td class="close">31.6<span class="chg up">+2.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8150</span><span class="name">南茂</span></span></td>
+              <td class="hint">已在 1H 回踩到 70 成交（10:30）｜跌破 66.83 作廢</td>
+              <td class="close">69.6<span class="chg up">+0.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8213</span><span class="name">志超</span></span></td>
+              <td class="hint">已在 1H 回踩到 37.15 成交（10:15）｜跌破 35.91 作廢</td>
+              <td class="close">37.8<span class="chg up">+2.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8261</span><span class="name">富鼎</span></span></td>
+              <td class="hint">已在 1H 回踩到 101.5 成交（11:15）｜跌破 97 作廢</td>
+              <td class="close">102.5<span class="chg up">+2.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1409</span><span class="name">新纖</span></span></td>
+              <td class="hint">等 1H 回踩到 20.8 再買｜跌破 20.28 作廢</td>
+              <td class="close">21.05<span class="chg up">+2.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1528</span><span class="name">恩德</span></span></td>
+              <td class="hint">等 1H 回踩到 20.2 再買｜跌破 19.33 作廢</td>
+              <td class="close">20.7<span class="chg up">+3.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3004</span><span class="name">豐達科</span></span></td>
+              <td class="hint">等 1H 回踩到 125 再買｜跌破 123.38 作廢</td>
+              <td class="close">128.5<span class="chg up">+2.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3013</span><span class="name">晟銘電</span></span></td>
+              <td class="hint">等 1H 回踩到 59.3 再買｜跌破 57.14 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">60.7<span class="chg up">+3.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3055</span><span class="name">蔚華科</span></span></td>
+              <td class="hint">等 1H 回踩到 119 再買｜跌破 108.89 作廢</td>
+              <td class="close">124.5<span class="chg up">+9.7%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3515</span><span class="name">華擎</span></span></td>
+              <td class="hint">等 1H 回踩到 167.5 再買｜跌破 160.84 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">174<span class="chg up">+4.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3563</span><span class="name">牧德</span></span></td>
+              <td class="hint">等 1H 回踩到 545 再買｜跌破 522.48 作廢｜類股熱：光電類</td>
+              <td class="close">568<span class="chg up">+5.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3592</span><span class="name">瑞鼎</span></span></td>
+              <td class="hint">等 1H 回踩到 187 再買｜跌破 184.81 作廢｜類股熱：半導體類</td>
+              <td class="close">192.5<span class="chg up">+3.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3701</span><span class="name">大眾控</span></span></td>
+              <td class="hint">等 1H 回踩到 61.2 再買｜跌破 56.94 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">64.1<span class="chg up">+9.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">4938</span><span class="name">和碩</span></span></td>
+              <td class="hint">等 1H 回踩到 83.1 再買｜跌破 80.42 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">84.3<span class="chg up">+3.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">5469</span><span class="name">瀚宇博</span></span></td>
+              <td class="hint">等 1H 回踩到 67 再買｜跌破 65.53 作廢｜類股熱：電子零組件類</td>
+              <td class="close">70.3<span class="chg up">+6.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6139</span><span class="name">亞翔</span></span></td>
+              <td class="hint">等 1H 回踩到 564 再買｜跌破 545.45 作廢</td>
+              <td class="close">579<span class="chg up">+3.8%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6196</span><span class="name">帆宣</span></span></td>
+              <td class="hint">等 1H 回踩到 340.5 再買｜跌破 324.68 作廢</td>
+              <td class="close">347<span class="chg up">+3.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6278</span><span class="name">台表科</span></span></td>
+              <td class="hint">等 1H 回踩到 171.5 再買｜跌破 164.84 作廢｜類股熱：光電類</td>
+              <td class="close">179<span class="chg up">+4.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6414</span><span class="name">樺漢</span></span></td>
+              <td class="hint">等 1H 回踩到 310.5 再買｜跌破 302.2 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">317<span class="chg up">+2.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6426</span><span class="name">統新</span></span></td>
+              <td class="hint">等 1H 回踩到 253.5 再買｜跌破 235.26 作廢｜類股熱：通信網路類</td>
+              <td class="close">260<span class="chg up">+5.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6962</span><span class="name">奕力-KY</span></span></td>
+              <td class="hint">等 1H 回踩到 25.9 再買｜跌破 25.22 作廢｜類股熱：半導體類</td>
+              <td class="close">27.1<span class="chg up">+6.5%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">7750</span><span class="name">新代</span></span></td>
+              <td class="hint">等 1H 回踩到 1190 再買｜跌破 1113.9 作廢</td>
+              <td class="close">1225<span class="chg up">+2.9%</span></td>
+            </tr></tbody></table>
+      <div class="table-note"><div><b>投資有風險，請自行評估線型。</b>買進後一個月內最高漲到 +5%／+10% 的機率（近 3 年回測；括號＝同一天同時間隨便買）：築底 66%／46%（62%／41%）、多頭共振突破 59%／34%（59%／36%）、星位 70%／48%（62%／39%）。組合有挑過、只有 3 年，實際可能偏低。<div class="sync-note">類股熱＝同一類最近 5 天很多檔出星位，或很多檔漲 10% 以上。近 3 年標到的星位一個月內漲到 +10%：56%（隨便買 44%），沒標的 44%（36%）；2008～2023 熱的那一類隨便買 38%（全市場 33%）。</div></div></div>
+      <div class="source-line">資料來源 · 證交所、櫃買中心收盤行情（還原權息）；只用到當天收盤為止的資料。</div>
+    </div>
+  </section>
+</div>
+
+
+<div class="container">
+  <section class="dividend">
+    <div class="section-head"><div class="left"><div class="eyebrow">Dividend · Official data</div><div class="section-title">除權息<span class="en">Radar</span></div></div><div class="count" style="font-size:22px;color:var(--ink-3);font-style:italic;">TWSE / TPEx</div></div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">MOPS Announcements</div><div class="num">11<small>件</small></div><div class="desc">昨日交易所原始公告</div></div>
+      <div class="stat"><div class="lbl">Next 7 Days</div><div class="num accent">10<small>檔</small></div><div class="desc">12/09–12/16 一週內個股全數展開</div></div>
+      <div class="stat"><div class="lbl">1–2 Months</div><div class="num">0<small>檔</small></div><div class="desc">01/09–02/09 已排程個股</div></div>
+    </div>
+    <div class="table-block" style="margin-bottom:42px;"><div class="table-title">First Look</div><div class="table-sub">MOPS 原始公告追蹤</div><table class="div-table"><thead><tr><th style="width:50px;">除權息日</th><th>代號 / 名稱</th><th style="text-align:right;">配息 / 配股</th><th style="text-align:right;">昨日收盤價</th></tr></thead><tbody>
+            <tr class="">
+              <td class="date">01/06</td>
+              <td><span class="name-cell"><span class="ticker">6561</span><span class="name">是方</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">341</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">01/05</td>
+              <td><span class="name-cell"><span class="ticker">2454</span><span class="name">聯發科</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">3915</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">02/11</td>
+              <td><span class="name-cell"><span class="ticker">6613</span><span class="name">朋億*</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">208</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">01/06</td>
+              <td><span class="name-cell"><span class="ticker">1437</span><span class="name">勤益控</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">29.4</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">01/11</td>
+              <td><span class="name-cell"><span class="ticker">5536</span><span class="name">聖暉*</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">723</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">03/18</td>
+              <td><span class="name-cell"><span class="ticker">5306</span><span class="name">桂盟</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">84.1</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">03/11</td>
+              <td><span class="name-cell"><span class="ticker">2330</span><span class="name">台積電</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">2395</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">03/18</td>
+              <td><span class="name-cell"><span class="ticker">5306</span><span class="name">桂盟</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">85</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/17</td>
+              <td><span class="name-cell"><span class="ticker">7909</span><span class="name">鈺祥</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">—</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/23</td>
+              <td><span class="name-cell"><span class="ticker">2474</span><span class="name">可成</span><span class="type-pill">息</span></span></td>
+              <td class="amt tier-2">3 <small>元</small></td>
+              <td class="close">198.5</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6737</span><span class="name">秀育</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">—</td>
+            </tr></tbody></table><div class="table-note"><div><b>資料來源 ·</b> 公開資訊觀測站 MOPS；週一補查週六、週日公告，其餘日只查上一日。公告先列入，配息／配股金額待補時保留，補齊當日顯示完整數值，隔日自動移除。</div></div></div>
+    <div class="tables-row">
+      <div class="table-block"><div class="table-title">One Week · 一週內</div><div class="table-sub">本週除權息<span class="en">12/09–12/16</span></div><table class="div-table"><thead><tr><th style="width:50px;">日期</th><th>代號 / 名稱</th><th style="text-align:right;">配息 / 配股</th><th style="text-align:right;">昨日收盤價</th></tr></thead><tbody>
+            <tr class="">
+              <td class="date">12/10</td>
+              <td><span class="name-cell"><span class="ticker">2330</span><span class="name">台積電</span><span class="type-pill">息</span></span></td>
+              <td class="amt tier-3">7.000001 <small>元</small></td>
+              <td class="close">2130</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6438</span><span class="name">迅得</span><span class="type-pill">息</span></span></td>
+              <td class="amt tier-2">3 <small>元</small></td>
+              <td class="close">135</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6657</span><span class="name">華安</span><span class="type-pill">權</span></span></td>
+              <td class="amt ">增資 0.1125505 / 30元 <small></small></td>
+              <td class="close">30.5</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6596</span><span class="name">寬宏藝術</span><span class="type-pill">權</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">增資 0.13157895 / 89元 <small></small></td>
+              <td class="close">97.5</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">7715</span><span class="name">裕山</span><span class="type-pill">權</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">增資 0.30391442 / 20元 <small></small></td>
+              <td class="close">21.45</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">8942</span><span class="name">森鉅</span><span class="type-pill">息</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">1 <small>元</small></td>
+              <td class="close">37.25</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/11</td>
+              <td><span class="name-cell"><span class="ticker">2236</span><span class="name">百達-KY</span><span class="type-pill">權息</span></span></td>
+              <td class="amt ">0.386678 <small>元</small></td>
+              <td class="close">88.3</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6994</span><span class="name">富威電力</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">0.6067 <small>元</small></td>
+              <td class="close">15.6</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6725</span><span class="name">矽科宏晟</span><span class="type-pill">權</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">增資 0.067331 / 160元 <small></small></td>
+              <td class="close">176.5</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/15</td>
+              <td><span class="name-cell"><span class="ticker">8299</span><span class="name">群聯</span><span class="type-pill">息</span><span class="otc">OTC</span></span></td>
+              <td class="amt tier-3">60.47193016 <small>元</small></td>
+              <td class="close">1660</td>
+            </tr></tbody></table></div>
+      <div class="table-block"><div class="table-title">1-2 個月內 遠期除權息</div><div class="table-sub">遠期除權息<span class="en">01/09–02/09</span></div><table class="div-table"><thead><tr><th style="width:50px;">日期</th><th>代號 / 名稱</th><th style="text-align:right;">配息 / 配股</th><th style="text-align:right;">昨日收盤價</th></tr></thead><tbody><tr><td colspan="4" class="source-line">目前沒有符合條件的個股。</td></tr></tbody></table><div class="table-note"><div><b>資料來源 ·</b> TWSE / TPEx OpenAPI；昨日收盤價使用官方最近收盤資料，不可得則顯示 —。</div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="container"><footer class="footer"><div class="end-mark">END OF BRIEF</div><div class="source">資料：TWSE · TAIFEX · TPEx · 各新聞來源與人物原文</div><div class="colophon">2026/12/09 · 台股早報</div></footer></div>
+</body>
+</html>
