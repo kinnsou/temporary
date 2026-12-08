@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-07T11:00:40Z",
-    "sourceCount": 731,
-    "includedCount": 723
+    "updatedAt": "2026-12-08T11:00:40Z",
+    "sourceCount": 734,
+    "includedCount": 726
   },
   "words": [
+    {
+      "word": "safe",
+      "meaning": "安全的",
+      "example": "This park is safe for children.",
+      "translation": "這座公園對小朋友來說很安全。",
+      "firstSeen": "2026-12-08",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "piano",
+      "meaning": "鋼琴",
+      "example": "My sister plays the piano after school.",
+      "translation": "我姊姊放學後會彈鋼琴。",
+      "firstSeen": "2026-12-08",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "chocolate",
+      "meaning": "巧克力",
+      "example": "I shared my chocolate with my friend.",
+      "translation": "我把巧克力分給朋友吃。",
+      "firstSeen": "2026-12-08",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "worry",
       "meaning": "擔心",
