@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T07:10:00+08:00",
+  "updated_at": "2026-12-10T07:10:00+08:00",
   "rows": [
     {
       "market": "MOPS",
@@ -225,11 +225,12 @@
       "announcement_date": "115/12/08",
       "announcement_time": "16:35:29",
       "announcement_at": "2026-12-08T16:35:29+08:00",
-      "fetched_at": "2026-12-09T07:10:00+08:00",
+      "fetched_at": "2026-12-10T07:10:00+08:00",
       "last_close": "198.5",
-      "last_close_date": "2026-12-08",
+      "last_close_date": "2026-12-09",
+      "mops_rechecked_on": "2026-12-10",
       "amount_pending": "false",
-      "amount_completed_on": "2026-12-09"
+      "amount_completed_on": "2026-12-10"
     },
     {
       "market": "MOPS",
@@ -248,9 +249,10 @@
       "announcement_date": "115/12/08",
       "announcement_time": "18:38:00",
       "announcement_at": "2026-12-08T18:38:00+08:00",
-      "fetched_at": "2026-12-09T07:10:00+08:00",
+      "fetched_at": "2026-12-10T07:10:00+08:00",
       "last_close": "—",
       "last_close_date": "",
+      "mops_rechecked_on": "2026-12-10",
       "amount_pending": "true"
     }
   ]
