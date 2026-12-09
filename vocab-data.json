@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-08T11:00:40Z",
-    "sourceCount": 734,
-    "includedCount": 726
+    "updatedAt": "2026-12-09T11:00:39Z",
+    "sourceCount": 737,
+    "includedCount": 729
   },
   "words": [
+    {
+      "word": "wild",
+      "meaning": "野生的",
+      "example": "We saw a wild rabbit in the park.",
+      "translation": "我們在公園看到一隻野兔。",
+      "firstSeen": "2026-12-09",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "bell",
+      "meaning": "鈴；鐘",
+      "example": "The school bell rang at noon.",
+      "translation": "學校的鐘在中午響了。",
+      "firstSeen": "2026-12-09",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "shut",
+      "meaning": "關上",
+      "example": "I shut the window before dinner yesterday.",
+      "translation": "我昨天晚餐前把窗戶關上了。",
+      "firstSeen": "2026-12-09",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "safe",
       "meaning": "安全的",
