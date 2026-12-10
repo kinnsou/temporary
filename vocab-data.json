@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-09T11:00:39Z",
-    "sourceCount": 737,
-    "includedCount": 729
+    "updatedAt": "2026-12-10T11:00:41Z",
+    "sourceCount": 740,
+    "includedCount": 732
   },
   "words": [
+    {
+      "word": "tell",
+      "meaning": "告訴；講述",
+      "example": "I tell my little brother a story every night.",
+      "translation": "我每天晚上都會講故事給弟弟聽。",
+      "firstSeen": "2026-12-10",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "lie",
+      "meaning": "說謊",
+      "example": "He lied about his homework yesterday.",
+      "translation": "他昨天在作業的事情上說了謊。",
+      "firstSeen": "2026-12-10",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "describe",
+      "meaning": "描述；形容",
+      "example": "We describe the weather in our notebooks every morning.",
+      "translation": "我們每天早上都會在筆記本上記下當天的天氣狀況。",
+      "firstSeen": "2026-12-10",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "wild",
       "meaning": "野生的",
