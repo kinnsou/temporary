@@ -882,6 +882,13 @@
 .signals table.div-table .chg.down { color: #23543B; }
 .signals table.div-table .chg.flat { color: var(--ink-3); }
 .signals .midday-fail { margin: 10px 0 4px; font-family: var(--body-tc); font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.signals .sec-top { margin: 12px 0 2px; font-family: var(--body-tc); font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--ink); }
+.signals table.div-table tr.sec-head td { padding-top: 26px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+.signals table.div-table tr.sec-head.first td { padding-top: 14px; }
+.signals .sec-name { font-family: var(--body-tc); font-size: 17px; font-weight: 700; color: var(--ink); margin-right: 12px; }
+.signals .sec-meta { font-family: var(--body-tc); font-size: 13px; color: var(--ink-3); margin-right: 10px; }
+.signals .sec-meta b { color: var(--ink); font-weight: 700; }
+.signals .sec-tag { display: inline-block; vertical-align: 2px; font-family: var(--body-tc); font-size: 10.5px; font-weight: 700; line-height: 1.3; padding: 2px 7px; border-radius: 3px; background: var(--accent); color: var(--paper); letter-spacing: 0.04em; }
 @media (max-width: 980px) {
   .signals { margin-top: 56px; }
   .signals .table-block { overflow-x: visible; }
@@ -897,6 +904,13 @@
   .signals table.div-table td.hint { grid-row: 3; grid-column: 1; padding-top: 6px; font-size: 14px; }
   .signals table.div-table td.close { grid-row: 2 / span 2; grid-column: 2; width: auto; align-self: center; font-size: 16px; }
   .signals table.div-table .chg { font-size: 12px; }
+  .signals table.div-table tbody tr.sec-head { display: block; padding: 28px 0 8px; border-bottom: 2px solid var(--ink); }
+  .signals table.div-table tbody tr.sec-head.first { padding-top: 6px; }
+  .signals table.div-table tbody tr.sec-head td { display: block; padding: 0; border: 0; }
+  .signals table.div-table tbody tr.sec-head td.strat { padding-bottom: 10px; }
+  .signals .sec-name { font-size: 18px; }
+  .signals .sec-meta { display: block; margin-top: 4px; }
+  .signals .sec-tag { margin-top: 6px; }
 }
 </style>
 </head>
@@ -1093,71 +1107,15 @@
 
 <div class="container">
   <section class="signals">
-    <div class="section-head"><div class="left"><div class="eyebrow">Strategy · Chart signals</div><div class="section-title">台股策略訊號<span class="en">Signals</span></div></div><div class="count">16<sup>檔</sup></div></div>
-    <div class="stats"><div class="stat"><div class="lbl">Bottoming</div><div class="num zero">0<small>檔</small></div><div class="desc">築底｜從約 512 檔裡挑</div></div><div class="stat"><div class="lbl">Resonance Breakout</div><div class="num zero">0<small>檔</small></div><div class="desc">多頭共振突破｜從約 545 檔裡挑</div></div><div class="stat"><div class="lbl">Star Point</div><div class="num">16<small>檔</small></div><div class="desc">星位｜從約 545 檔裡挑</div></div></div>
+    <div class="section-head"><div class="left"><div class="eyebrow">Strategy · Chart signals</div><div class="section-title">台股策略訊號<span class="en">Signals</span></div></div><div class="count">2<sup>檔</sup></div></div>
+    <div class="stats"><div class="stat"><div class="lbl">Bottoming</div><div class="num zero">0<small>檔</small></div><div class="desc">築底｜從約 512 檔裡挑</div></div><div class="stat"><div class="lbl">Resonance Breakout</div><div class="num zero">0<small>檔</small></div><div class="desc">多頭共振突破｜從約 545 檔裡挑</div></div><div class="stat"><div class="lbl">Star Point</div><div class="num">2<small>檔</small></div><div class="desc">星位｜從約 545 檔裡挑</div></div></div>
     <div class="table-block">
       <div class="table-title">Previous close · 12/09</div>
       <div class="table-sub">12/09（三）收盤後出現訊號的個股</div>
       <table class="div-table"><thead><tr><th>策略</th><th>代號 / 名稱</th><th>線型</th><th style="text-align:right;">收盤</th></tr></thead><tbody>
-            <tr class="">
+            <tr class="sec-head first">
               <td class="strat">星位</td>
-              <td class="namec"><span class="name-cell"><span class="ticker">1303</span><span class="name">南亞</span></span></td>
-              <td class="hint">已在 1H 回踩到 239.5 成交（09:45）｜跌破 228.77 作廢</td>
-              <td class="close">239<span class="chg up">+2.4%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">1409</span><span class="name">新纖</span></span></td>
-              <td class="hint">已在 1H 回踩到 20.8 成交（09:00）｜跌破 20.28 作廢</td>
-              <td class="close">20.7<span class="chg down">-1.7%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">1528</span><span class="name">恩德</span></span></td>
-              <td class="hint">已在 1H 回踩到 20.2 成交（10:30）｜跌破 19.33 作廢</td>
-              <td class="close">20.15<span class="chg down">-2.7%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">3138</span><span class="name">耀登</span></span></td>
-              <td class="hint">已在 1H 回踩到 77.5 成交（09:15）｜跌破 71.43 作廢｜類股熱：通信網路類</td>
-              <td class="close">74.8<span class="chg down">-2.9%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">3563</span><span class="name">牧德</span></span></td>
-              <td class="hint">已在 1H 回踩到 545 成交（10:45）｜跌破 522.48 作廢｜類股熱：光電類</td>
-              <td class="close">540<span class="chg down">-4.9%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">3715</span><span class="name">定穎投控</span></span></td>
-              <td class="hint">已在 1H 回踩到 147.5 成交（09:30）｜跌破 139.36 作廢｜類股熱：電子零組件類</td>
-              <td class="close">148<span class="chg up">+2.4%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">4938</span><span class="name">和碩</span></span></td>
-              <td class="hint">已在 1H 回踩到 82.9 成交（09:00）｜跌破 80.42 作廢｜類股熱：電腦及週邊設備類</td>
-              <td class="close">82.9<span class="chg down">-1.7%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">6196</span><span class="name">帆宣</span></span></td>
-              <td class="hint">已在 1H 回踩到 340.5 成交（11:00）｜跌破 324.68 作廢</td>
-              <td class="close">344.5<span class="chg down">-0.7%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">6414</span><span class="name">樺漢</span></span></td>
-              <td class="hint">已在 1H 回踩到 310.5 成交（10:45）｜跌破 302.2 作廢｜類股熱：電腦及週邊設備類</td>
-              <td class="close">309.5<span class="chg down">-2.4%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">6442</span><span class="name">光聖</span></span></td>
-              <td class="hint">已在 1H 回踩到 1005 成交（10:00）｜跌破 949.05 作廢｜類股熱：通信網路類</td>
-              <td class="close">1000<span class="chg up">+1.0%</span></td>
+              <td class="sec" colspan="3"><span class="sec-name">半導體類</span><span class="sec-meta">這類 <b>2%</b> 的股票當天出星位（5 檔，含上櫃 3 檔不列）</span></td>
             </tr>
             <tr class="">
               <td class="strat"></td>
@@ -1167,35 +1125,11 @@
             </tr>
             <tr class="">
               <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">7750</span><span class="name">新代</span></span></td>
-              <td class="hint">已在 1H 回踩到 1190 成交（09:00）｜跌破 1113.9 作廢</td>
-              <td class="close">1185<span class="chg down">-3.3%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
               <td class="namec"><span class="name-cell"><span class="ticker">8028</span><span class="name">昇陽半導體</span></span></td>
               <td class="hint">已在 1H 回踩到 155.5 成交（10:30）｜跌破 147.85 作廢｜類股熱：半導體類</td>
               <td class="close">155<span class="chg up">+0.6%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">9933</span><span class="name">中鼎</span></span></td>
-              <td class="hint">已在 1H 回踩到 61.1 成交（12:00）｜跌破 58.74 作廢</td>
-              <td class="close">60.6<span class="chg up">+1.0%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">6902</span><span class="name">GOGOLOOK</span></span></td>
-              <td class="hint">等 1H 回踩到 122 再買｜跌破 117.38 作廢</td>
-              <td class="close">127<span class="chg up">+4.1%</span></td>
-            </tr>
-            <tr class="">
-              <td class="strat"></td>
-              <td class="namec"><span class="name-cell"><span class="ticker">8996</span><span class="name">高力</span></span></td>
-              <td class="hint">等 1H 回踩到 1210 再買｜跌破 1093.9 作廢</td>
-              <td class="close">1220<span class="chg up">+1.2%</span></td>
             </tr></tbody></table>
-      <div class="table-note"><div><b>投資有風險，請自行評估線型。</b>買進後一個月內最高漲到 +5%／+10% 的機率（近 3 年回測；括號＝同一天同時間隨便買）：築底 66%／46%（62%／41%）、多頭共振突破 59%／34%（59%／36%）、星位 70%／48%（62%／39%）。組合有挑過、只有 3 年，實際可能偏低。<div class="sync-note">類股熱＝同一類最近 5 天很多檔出星位，或很多檔漲 10% 以上。近 3 年標到的星位一個月內漲到 +10%：56%（隨便買 44%），沒標的 44%（36%）；2008～2023 熱的那一類隨便買 38%（全市場 33%）。</div></div></div>
+      <div class="table-note"><div><b>投資有風險，請自行評估線型。</b>買進後一個月內最高漲到 +5%／+10% 的機率（近 3 年回測；括號＝同一天同時間隨便買）：築底 66%／46%（62%／41%）、多頭共振突破 59%／34%（59%／36%）、星位 70%／48%（62%／39%）。組合有挑過、只有 3 年，實際可能偏低。<div class="sync-note">星位按類分組：同一類當天出星位至少 5 檔（上市上櫃一起數，含還在等回踩的）才列，表上只列上市。近 3 年這樣留下的星位，一個月內漲到 +10%：58%（同時間隨便買 44%）；被拿掉的 45%（38%）。舊年代沒有 15 分 K，考不了。另有 14 檔星位所在的類當天不到 5 檔，沒列。</div><div class="sync-note">類股熱＝同一類最近 5 天很多檔出星位，或很多檔漲 10% 以上。近 3 年標到的星位一個月內漲到 +10%：56%（隨便買 44%），沒標的 44%（36%）；2008～2023 熱的那一類隨便買 38%（全市場 33%）。</div></div></div>
       <div class="source-line">資料來源 · 證交所、櫃買中心收盤行情（還原權息）；只用到當天收盤為止的資料。</div>
     </div>
   </section>
