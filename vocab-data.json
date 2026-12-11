@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-10T11:00:41Z",
-    "sourceCount": 740,
-    "includedCount": 732
+    "updatedAt": "2026-12-11T11:00:45Z",
+    "sourceCount": 743,
+    "includedCount": 735
   },
   "words": [
+    {
+      "word": "card",
+      "meaning": "卡片",
+      "example": "I made a birthday card for my mom.",
+      "translation": "我做了一張生日卡片送給媽媽。",
+      "firstSeen": "2026-12-11",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "list",
+      "meaning": "清單",
+      "example": "Dad wrote a shopping list before he went to the store.",
+      "translation": "爸爸去商店前先寫了一張購物清單。",
+      "firstSeen": "2026-12-11",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "lucky",
+      "meaning": "幸運的",
+      "example": "We were lucky to find our lost dog.",
+      "translation": "我們很幸運，找到了走失的狗。",
+      "firstSeen": "2026-12-11",
+      "pos": [
+        "adj"
+      ]
+    },
     {
       "word": "tell",
       "meaning": "告訴；講述",
