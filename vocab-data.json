@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-11T11:00:45Z",
-    "sourceCount": 743,
-    "includedCount": 735
+    "updatedAt": "2026-12-12T11:00:44Z",
+    "sourceCount": 746,
+    "includedCount": 738
   },
   "words": [
+    {
+      "word": "king",
+      "meaning": "國王",
+      "example": "The king lives in a castle.",
+      "translation": "國王住在一座城堡裡。",
+      "firstSeen": "2026-12-12",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "bring",
+      "meaning": "帶來",
+      "example": "I brought my lunch to school yesterday.",
+      "translation": "我昨天帶了午餐去學校。",
+      "firstSeen": "2026-12-12",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "brother",
+      "meaning": "哥哥；弟弟",
+      "example": "My brother likes to play soccer.",
+      "translation": "我哥哥喜歡踢足球。",
+      "firstSeen": "2026-12-12",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "card",
       "meaning": "卡片",
