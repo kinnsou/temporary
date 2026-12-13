@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-12T11:00:44Z",
-    "sourceCount": 746,
-    "includedCount": 738
+    "updatedAt": "2026-12-13T11:00:40Z",
+    "sourceCount": 749,
+    "includedCount": 741
   },
   "words": [
+    {
+      "word": "bad",
+      "meaning": "不好的",
+      "example": "That was a bad idea.",
+      "translation": "那不是個好主意。",
+      "firstSeen": "2026-12-13",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "thing",
+      "meaning": "東西；事情",
+      "example": "What is that thing on the table?",
+      "translation": "桌上那個東西是什麼？",
+      "firstSeen": "2026-12-13",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "clean",
+      "meaning": "清理；打掃",
+      "example": "Mia cleaned her room yesterday.",
+      "translation": "米亞昨天打掃了自己的房間。",
+      "firstSeen": "2026-12-13",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "king",
       "meaning": "國王",
