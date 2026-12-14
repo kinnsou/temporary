@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-13T11:00:40Z",
-    "sourceCount": 749,
-    "includedCount": 741
+    "updatedAt": "2026-12-14T11:00:41Z",
+    "sourceCount": 752,
+    "includedCount": 744
   },
   "words": [
+    {
+      "word": "ask",
+      "meaning": "問；詢問",
+      "example": "Mia asked her teacher a question yesterday.",
+      "translation": "米亞昨天問了老師一個問題。",
+      "firstSeen": "2026-12-14",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "accept",
+      "meaning": "接受",
+      "example": "Ben accepted my invitation yesterday.",
+      "translation": "班昨天接受了我的邀請。",
+      "firstSeen": "2026-12-14",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "honeymoon",
+      "meaning": "蜜月",
+      "example": "They went to Japan for their honeymoon.",
+      "translation": "他們去日本度蜜月。",
+      "firstSeen": "2026-12-14",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "bad",
       "meaning": "不好的",
