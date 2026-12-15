@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-14T11:00:41Z",
-    "sourceCount": 752,
-    "includedCount": 744
+    "updatedAt": "2026-12-15T11:00:41Z",
+    "sourceCount": 755,
+    "includedCount": 747
   },
   "words": [
+    {
+      "word": "already",
+      "meaning": "已經",
+      "example": "I have already finished my homework.",
+      "translation": "我已經寫完功課了。",
+      "firstSeen": "2026-12-15",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "quietly",
+      "meaning": "安靜地；輕聲地",
+      "example": "She closed the door quietly.",
+      "translation": "她輕輕地把門關上。",
+      "firstSeen": "2026-12-15",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "mix",
+      "meaning": "混合；拌勻",
+      "example": "I mix the eggs and milk in a bowl every Sunday.",
+      "translation": "我每個星期天都把雞蛋和牛奶放在碗裡拌勻。",
+      "firstSeen": "2026-12-15",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "ask",
       "meaning": "問；詢問",
