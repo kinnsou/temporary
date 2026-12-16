@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-15T11:00:41Z",
-    "sourceCount": 755,
-    "includedCount": 747
+    "updatedAt": "2026-12-16T11:00:37Z",
+    "sourceCount": 758,
+    "includedCount": 750
   },
   "words": [
+    {
+      "word": "picture",
+      "meaning": "圖片；照片",
+      "example": "I took a picture of my dog.",
+      "translation": "我拍了一張我家狗狗的照片。",
+      "firstSeen": "2026-12-16",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "shoe",
+      "meaning": "鞋子",
+      "example": "There is a hole in my left shoe.",
+      "translation": "我的左腳那隻鞋破了一個洞。",
+      "firstSeen": "2026-12-16",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "waterfall",
+      "meaning": "瀑布",
+      "example": "We saw a waterfall on our hike.",
+      "translation": "我們健行時看到了一座瀑布。",
+      "firstSeen": "2026-12-16",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "already",
       "meaning": "已經",
