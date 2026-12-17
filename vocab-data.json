@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-16T11:00:37Z",
-    "sourceCount": 758,
-    "includedCount": 750
+    "updatedAt": "2026-12-17T11:00:41Z",
+    "sourceCount": 761,
+    "includedCount": 753
   },
   "words": [
+    {
+      "word": "reason",
+      "meaning": "原因；理由",
+      "example": "What is the reason for the delay?",
+      "translation": "為什麼會延誤？",
+      "firstSeen": "2026-12-17",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "number",
+      "meaning": "數字；號碼",
+      "example": "Please write your phone number here.",
+      "translation": "請在這裡寫下你的電話號碼。",
+      "firstSeen": "2026-12-17",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "empty",
+      "meaning": "空的",
+      "example": "The box is empty.",
+      "translation": "盒子是空的。",
+      "firstSeen": "2026-12-17",
+      "pos": [
+        "adj"
+      ]
+    },
     {
       "word": "picture",
       "meaning": "圖片；照片",
