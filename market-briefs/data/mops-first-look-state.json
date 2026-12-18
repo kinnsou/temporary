@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T07:10:00+08:00",
+  "updated_at": "2026-12-19T07:10:00+08:00",
   "rows": [
     {
       "market": "MOPS",
@@ -7,7 +7,7 @@
       "code": "2454",
       "name": "聯發科",
       "event": "息",
-      "cash_dividend": "未公告",
+      "cash_dividend": "24.5",
       "stock_dividend_ratio": "未公告",
       "subscription_ratio": "未公告",
       "subscription_price": "未公告",
@@ -19,10 +19,11 @@
       "announcement_time": "17:08:16",
       "announcement_at": "2026-10-30T17:08:16+08:00",
       "fetched_at": "2026-11-02T07:10:00+08:00",
-      "last_close": "3610",
-      "last_close_date": "2026-12-17",
+      "last_close": "3630",
+      "last_close_date": "2026-12-18",
       "mops_rechecked_on": "2026-11-02",
-      "amount_pending": "true"
+      "amount_pending": "false",
+      "amount_completed_on": "2026-12-19"
     },
     {
       "market": "MOPS",
@@ -43,7 +44,7 @@
       "announcement_at": "2026-11-05T17:27:44+08:00",
       "fetched_at": "2026-11-07T07:10:00+08:00",
       "last_close": "219",
-      "last_close_date": "2026-12-17",
+      "last_close_date": "2026-12-18",
       "mops_rechecked_on": "2026-11-07",
       "amount_pending": "true"
     },
@@ -65,8 +66,8 @@
       "announcement_time": "17:34:38",
       "announcement_at": "2026-11-09T17:34:38+08:00",
       "fetched_at": "2026-11-11T10:57:00+08:00",
-      "last_close": "30",
-      "last_close_date": "2026-12-17",
+      "last_close": "30.15",
+      "last_close_date": "2026-12-18",
       "mops_rechecked_on": "2026-11-11",
       "amount_pending": "true"
     },
@@ -88,8 +89,8 @@
       "announcement_time": "20:09:30",
       "announcement_at": "2026-11-09T20:09:30+08:00",
       "fetched_at": "2026-11-11T10:57:00+08:00",
-      "last_close": "685",
-      "last_close_date": "2026-12-17",
+      "last_close": "683",
+      "last_close_date": "2026-12-18",
       "mops_rechecked_on": "2026-11-11",
       "amount_pending": "true"
     },
@@ -111,8 +112,8 @@
       "announcement_time": "20:48:21",
       "announcement_at": "2026-11-10T20:48:21+08:00",
       "fetched_at": "2026-11-12T07:11:35+08:00",
-      "last_close": "2090",
-      "last_close_date": "2026-12-17",
+      "last_close": "2125",
+      "last_close_date": "2026-12-18",
       "mops_rechecked_on": "2026-11-12",
       "amount_pending": "true"
     },
@@ -134,8 +135,8 @@
       "announcement_time": "16:10:39",
       "announcement_at": "2026-11-13T16:10:39+08:00",
       "fetched_at": "2026-11-16T07:10:00+08:00",
-      "last_close": "83.2",
-      "last_close_date": "2026-12-17",
+      "last_close": "84.1",
+      "last_close_date": "2026-12-18",
       "mops_rechecked_on": "2026-11-16",
       "amount_pending": "true"
     },
