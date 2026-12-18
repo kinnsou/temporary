@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-17T11:00:41Z",
-    "sourceCount": 761,
-    "includedCount": 753
+    "updatedAt": "2026-12-18T11:00:38Z",
+    "sourceCount": 764,
+    "includedCount": 756
   },
   "words": [
+    {
+      "word": "famous",
+      "meaning": "有名的",
+      "example": "This town is famous for its night market.",
+      "translation": "這個小鎮以夜市聞名。",
+      "firstSeen": "2026-12-18",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "direction",
+      "meaning": "方向",
+      "example": "The bus is going in the wrong direction.",
+      "translation": "公車往錯的方向開了。",
+      "firstSeen": "2026-12-18",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "lately",
+      "meaning": "最近",
+      "example": "I haven't seen Amy lately.",
+      "translation": "我最近沒看到艾咪。",
+      "firstSeen": "2026-12-18",
+      "pos": [
+        "adv"
+      ]
+    },
     {
       "word": "reason",
       "meaning": "原因；理由",
