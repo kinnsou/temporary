@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-18T11:00:38Z",
-    "sourceCount": 764,
-    "includedCount": 756
+    "updatedAt": "2026-12-19T11:00:39Z",
+    "sourceCount": 767,
+    "includedCount": 759
   },
   "words": [
+    {
+      "word": "reply",
+      "meaning": "回覆",
+      "example": "I replied to your message last night.",
+      "translation": "我昨晚回覆了你的訊息。",
+      "firstSeen": "2026-12-19",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "wife",
+      "meaning": "妻子",
+      "example": "He made breakfast for his wife.",
+      "translation": "他做了早餐給太太吃。",
+      "firstSeen": "2026-12-19",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "clear",
+      "meaning": "清楚的",
+      "example": "The directions are clear and easy to follow.",
+      "translation": "這些指示很清楚，很容易照著做。",
+      "firstSeen": "2026-12-19",
+      "pos": [
+        "adj"
+      ]
+    },
     {
       "word": "famous",
       "meaning": "有名的",
