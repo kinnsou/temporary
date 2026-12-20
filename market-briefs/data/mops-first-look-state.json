@@ -1,30 +1,6 @@
 {
-  "updated_at": "2026-12-19T07:10:00+08:00",
+  "updated_at": "2026-12-21T07:10:00+08:00",
   "rows": [
-    {
-      "market": "MOPS",
-      "date": "2027-01-05",
-      "code": "2454",
-      "name": "聯發科",
-      "event": "息",
-      "cash_dividend": "24.5",
-      "stock_dividend_ratio": "未公告",
-      "subscription_ratio": "未公告",
-      "subscription_price": "未公告",
-      "stock_holding_ratio": "未公告",
-      "source": "MOPS",
-      "source_url": "https://mops.twse.com.tw/mops/web/t05st02",
-      "source_title": "公告本公司民國115年上半年度之現金股利除息基準日",
-      "announcement_date": "115/10/30",
-      "announcement_time": "17:08:16",
-      "announcement_at": "2026-10-30T17:08:16+08:00",
-      "fetched_at": "2026-11-02T07:10:00+08:00",
-      "last_close": "3630",
-      "last_close_date": "2026-12-18",
-      "mops_rechecked_on": "2026-11-02",
-      "amount_pending": "false",
-      "amount_completed_on": "2026-12-19"
-    },
     {
       "market": "MOPS",
       "date": "2027-02-11",
