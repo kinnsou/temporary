@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-19T11:00:39Z",
-    "sourceCount": 767,
-    "includedCount": 759
+    "updatedAt": "2026-12-20T11:00:40Z",
+    "sourceCount": 770,
+    "includedCount": 762
   },
   "words": [
+    {
+      "word": "only",
+      "meaning": "只；僅僅",
+      "example": "I only have one pencil.",
+      "translation": "我只有一枝鉛筆。",
+      "firstSeen": "2026-12-20",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "pie",
+      "meaning": "派",
+      "example": "We shared an apple pie after dinner.",
+      "translation": "晚餐後，我們一起分著吃一個蘋果派。",
+      "firstSeen": "2026-12-20",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "flat",
+      "meaning": "平坦的；平的",
+      "example": "The road is flat near our school.",
+      "translation": "我們學校附近的路很平坦。",
+      "firstSeen": "2026-12-20",
+      "pos": [
+        "adj"
+      ]
+    },
     {
       "word": "reply",
       "meaning": "回覆",
