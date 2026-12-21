@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-20T11:00:40Z",
-    "sourceCount": 770,
-    "includedCount": 762
+    "updatedAt": "2026-12-21T11:00:37Z",
+    "sourceCount": 773,
+    "includedCount": 765
   },
   "words": [
+    {
+      "word": "price",
+      "meaning": "價格",
+      "example": "The price of this book is ten dollars.",
+      "translation": "這本書的價格是十元。",
+      "firstSeen": "2026-12-21",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "put",
+      "meaning": "放；擺",
+      "example": "I put my lunch in my backpack every morning.",
+      "translation": "我每天早上都把午餐放進背包裡。",
+      "firstSeen": "2026-12-21",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "shape",
+      "meaning": "形狀",
+      "example": "The cookie is in the shape of a star.",
+      "translation": "這塊餅乾是星星形狀的。",
+      "firstSeen": "2026-12-21",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "only",
       "meaning": "只；僅僅",
