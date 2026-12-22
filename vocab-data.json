@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-21T11:00:37Z",
-    "sourceCount": 773,
-    "includedCount": 765
+    "updatedAt": "2026-12-22T11:00:34Z",
+    "sourceCount": 776,
+    "includedCount": 768
   },
   "words": [
+    {
+      "word": "friend",
+      "meaning": "朋友",
+      "example": "My friend lives near our school.",
+      "translation": "我的朋友住在我們學校附近。",
+      "firstSeen": "2026-12-22",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "special",
+      "meaning": "特別的",
+      "example": "This is a special day for our family.",
+      "translation": "今天對我們家來說是個特別的日子。",
+      "firstSeen": "2026-12-22",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "hope",
+      "meaning": "希望",
+      "example": "I hope we can play outside tomorrow.",
+      "translation": "我希望我們明天可以去外面玩。",
+      "firstSeen": "2026-12-22",
+      "pos": [
+        "v"
+      ]
+    },
     {
       "word": "price",
       "meaning": "價格",
