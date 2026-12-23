@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T07:10:00+08:00",
+  "updated_at": "2026-12-24T07:11:28+08:00",
   "rows": [
     {
       "market": "MOPS",
@@ -19,8 +19,8 @@
       "announcement_time": "17:27:44",
       "announcement_at": "2026-11-05T17:27:44+08:00",
       "fetched_at": "2026-11-07T07:10:00+08:00",
-      "last_close": "224.5",
-      "last_close_date": "2026-12-22",
+      "last_close": "219.5",
+      "last_close_date": "2026-12-23",
       "mops_rechecked_on": "2026-11-07",
       "amount_pending": "true"
     },
@@ -43,7 +43,7 @@
       "announcement_at": "2026-11-09T17:34:38+08:00",
       "fetched_at": "2026-11-11T10:57:00+08:00",
       "last_close": "30.1",
-      "last_close_date": "2026-12-22",
+      "last_close_date": "2026-12-23",
       "mops_rechecked_on": "2026-11-11",
       "amount_pending": "true"
     },
@@ -65,8 +65,8 @@
       "announcement_time": "20:09:30",
       "announcement_at": "2026-11-09T20:09:30+08:00",
       "fetched_at": "2026-11-11T10:57:00+08:00",
-      "last_close": "714",
-      "last_close_date": "2026-12-22",
+      "last_close": "690",
+      "last_close_date": "2026-12-23",
       "mops_rechecked_on": "2026-11-11",
       "amount_pending": "true"
     },
@@ -88,8 +88,8 @@
       "announcement_time": "20:48:21",
       "announcement_at": "2026-11-10T20:48:21+08:00",
       "fetched_at": "2026-11-12T07:11:35+08:00",
-      "last_close": "2145",
-      "last_close_date": "2026-12-22",
+      "last_close": "2065",
+      "last_close_date": "2026-12-23",
       "mops_rechecked_on": "2026-11-12",
       "amount_pending": "true"
     },
@@ -111,32 +111,9 @@
       "announcement_time": "16:10:39",
       "announcement_at": "2026-11-13T16:10:39+08:00",
       "fetched_at": "2026-11-16T07:10:00+08:00",
-      "last_close": "84.8",
-      "last_close_date": "2026-12-22",
+      "last_close": "84.2",
+      "last_close_date": "2026-12-23",
       "mops_rechecked_on": "2026-11-16",
-      "amount_pending": "true"
-    },
-    {
-      "market": "MOPS",
-      "date": "2026-12-23",
-      "code": "6737",
-      "name": "秀育",
-      "event": "息",
-      "cash_dividend": "未公告",
-      "stock_dividend_ratio": "未公告",
-      "subscription_ratio": "未公告",
-      "subscription_price": "未公告",
-      "stock_holding_ratio": "未公告",
-      "source": "MOPS",
-      "source_url": "https://mops.twse.com.tw/mops/web/t05st02",
-      "source_title": "公告本公司訂定115年上半年現金股利除息基準日相關 事宜",
-      "announcement_date": "115/12/08",
-      "announcement_time": "18:38:00",
-      "announcement_at": "2026-12-08T18:38:00+08:00",
-      "fetched_at": "2026-12-10T07:10:00+08:00",
-      "last_close": "—",
-      "last_close_date": "",
-      "mops_rechecked_on": "2026-12-10",
       "amount_pending": "true"
     }
   ]
