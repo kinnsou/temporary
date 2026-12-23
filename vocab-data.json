@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-22T11:00:34Z",
-    "sourceCount": 776,
-    "includedCount": 768
+    "updatedAt": "2026-12-23T11:00:41Z",
+    "sourceCount": 779,
+    "includedCount": 771
   },
   "words": [
+    {
+      "word": "travel",
+      "meaning": "旅行",
+      "example": "We travel to Tainan by train every summer.",
+      "translation": "我們每年夏天都搭火車去台南旅行。",
+      "firstSeen": "2026-12-23",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "round",
+      "meaning": "圓形的",
+      "example": "We sat around a round table.",
+      "translation": "我們圍坐在一張圓桌旁。",
+      "firstSeen": "2026-12-23",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "center",
+      "meaning": "中央",
+      "example": "There is a fountain in the center of the park.",
+      "translation": "公園中央有一座噴水池。",
+      "firstSeen": "2026-12-23",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "friend",
       "meaning": "朋友",
