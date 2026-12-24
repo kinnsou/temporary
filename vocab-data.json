@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-23T11:00:41Z",
-    "sourceCount": 779,
-    "includedCount": 771
+    "updatedAt": "2026-12-24T11:00:35Z",
+    "sourceCount": 782,
+    "includedCount": 774
   },
   "words": [
+    {
+      "word": "wind",
+      "meaning": "風",
+      "example": "The wind blew my hat away.",
+      "translation": "風吹走了我的帽子。",
+      "firstSeen": "2026-12-24",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "market",
+      "meaning": "市場",
+      "example": "We buy fruit at the market.",
+      "translation": "我們在市場買水果。",
+      "firstSeen": "2026-12-24",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "example",
+      "meaning": "例子",
+      "example": "Can you give me an example?",
+      "translation": "你可以舉個例子嗎？",
+      "firstSeen": "2026-12-24",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "travel",
       "meaning": "旅行",
