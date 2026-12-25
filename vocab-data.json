@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-24T11:00:35Z",
-    "sourceCount": 782,
-    "includedCount": 774
+    "updatedAt": "2026-12-25T11:00:37Z",
+    "sourceCount": 785,
+    "includedCount": 777
   },
   "words": [
+    {
+      "word": "ear",
+      "meaning": "耳朵",
+      "example": "My left ear hurts.",
+      "translation": "我的左耳好痛。",
+      "firstSeen": "2026-12-25",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "watch",
+      "meaning": "觀看",
+      "example": "We watched a movie last night.",
+      "translation": "我們昨晚看了一部電影。",
+      "firstSeen": "2026-12-25",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "map",
+      "meaning": "地圖",
+      "example": "I found the park on the map.",
+      "translation": "我在地圖上找到了那座公園。",
+      "firstSeen": "2026-12-25",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "wind",
       "meaning": "風",
