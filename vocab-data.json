@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-25T11:00:37Z",
-    "sourceCount": 785,
-    "includedCount": 777
+    "updatedAt": "2026-12-26T11:00:35Z",
+    "sourceCount": 788,
+    "includedCount": 780
   },
   "words": [
+    {
+      "word": "count",
+      "meaning": "數；計算數量",
+      "example": "I counted the apples this morning.",
+      "translation": "我今天早上數了蘋果有幾顆。",
+      "firstSeen": "2026-12-26",
+      "pos": [
+        "v"
+      ]
+    },
+    {
+      "word": "daughter",
+      "meaning": "女兒",
+      "example": "My daughter likes to draw cats.",
+      "translation": "我女兒喜歡畫貓。",
+      "firstSeen": "2026-12-26",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "hour",
+      "meaning": "小時",
+      "example": "The movie lasts about an hour.",
+      "translation": "這部電影大約一個小時。",
+      "firstSeen": "2026-12-26",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "ear",
       "meaning": "耳朵",
