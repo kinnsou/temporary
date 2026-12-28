@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>今日早報｜2026-12-29</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F2EDE1;
+    --paper-2: #ECE6D6;
+    --paper-3: #E5DECA;
+    --ink: #16110C;
+    --ink-2: #3E372E;
+    --ink-3: #6F665B;
+    --ink-4: #A9A095;
+    --rule: rgba(22,17,12,0.16);
+    --rule-2: rgba(22,17,12,0.08);
+    --accent: #D24322;
+    --accent-deep: #A8331A;
+    --sage: #4E6B45;
+    --display-tc: "Noto Serif TC", "Songti TC", serif;
+    --display-en: "Instrument Serif", "Times New Roman", serif;
+    --body-tc: "Noto Sans TC", -apple-system, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 80% -5%, rgba(210,67,34,0.05), transparent 45%),
+      radial-gradient(circle at -5% 110%, rgba(78,107,69,0.05), transparent 45%);
+    font-family: var(--body-tc);
+    color: var(--ink);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.07  0 0 0 0 0.05  0 0 0 0.03 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0.55;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 56px;
+    position: relative;
+  }
+
+  /* ─── Top bar ───────────────────────────────────────── */
+  .topbar {
+    border-bottom: 1px solid var(--ink);
+    padding: 18px 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .topbar .left, .topbar .right { display: flex; gap: 22px; }
+  .topbar b { color: var(--ink); font-weight: 700; }
+  .topbar .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin-right: 8px;
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* ─── Masthead ──────────────────────────────────────── */
+  .masthead {
+    padding: 48px 0 30px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 60px;
+    align-items: end;
+    border-bottom: 4px double var(--ink);
+  }
+  .masthead h1 {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 140px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .masthead .en-line {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 52px;
+    color: var(--accent);
+    line-height: 1;
+    margin-top: 10px;
+    letter-spacing: -0.01em;
+  }
+  .masthead .en-line .amp { color: var(--ink-3); }
+
+  .masthead-meta {
+    padding-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .masthead-meta .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .masthead-meta .row:last-child { border: none; padding-bottom: 0; }
+  .masthead-meta .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .masthead-meta .val {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .masthead-meta .val.tc {
+    font-family: var(--display-tc);
+    font-style: normal;
+    font-weight: 600;
+    font-size: 17px;
+  }
+
+  /* ─── Pulse ticker ──────────────────────────────────── */
+  .pulse {
+    background: var(--ink);
+    color: var(--paper);
+    margin-top: 0;
+  }
+  .pulse-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 56px;
+    display: flex;
+    gap: 44px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .pulse-item { display: inline-flex; gap: 10px; align-items: baseline; }
+  .pulse-item .lbl { color: rgba(242,237,225,0.5); text-transform: uppercase; font-size: 10px; letter-spacing: 0.16em; }
+  .pulse-item .val { color: var(--paper); font-weight: 700; font-size: 14px; }
+  .pulse-item .chg.up { color: #94C589; }
+  .pulse-item .chg.down { color: #E88A75; }
+  .pulse-divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(242,237,225,0.2);
+  }
+  .pulse-tag {
+    font-family: var(--display-en);
+    font-style: italic;
+    color: rgba(242,237,225,0.6);
+    font-size: 14px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* ─── Section header (shared) ──────────────────────── */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .section-head .left { display: flex; flex-direction: column; gap: 6px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .section-title {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .section-title .en {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 24px;
+    color: var(--ink-3);
+    margin-left: 12px;
+    letter-spacing: 0;
+  }
+  .section-head .count {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 50px;
+    line-height: 0.9;
+    color: var(--accent);
+  }
+  .section-head .count sup {
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: 30px;
+  }
+
+  /* ─── Hero strip: Market Focus ─────────────────────── */
+  .hero {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 32px;
+  }
+
+  .focus-card {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 24px;
+    padding: 44px 48px 36px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 320px;
+  }
+  .focus-card .qmark {
+    position: absolute;
+    top: -10px;
+    right: 32px;
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 220px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.85;
+  }
+  .focus-card .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(242,237,225,0.55);
+    margin-bottom: 18px;
+  }
+  .focus-card .takeaway {
+    font-family: var(--display-tc);
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    position: relative;
+    z-index: 1;
+  }
+  .focus-card .takeaway b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .focus-card .lead-body {
+    margin-top: 22px;
+    font-family: var(--body-tc);
+    font-size: 15px;
+    line-height: 1.75;
+    color: rgba(242,237,225,0.78);
+    max-width: 540px;
+    position: relative;
+    z-index: 1;
+  }
+  .focus-card .lead-body::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: rgba(242,237,225,0.3);
+    margin-bottom: 14px;
+  }
+  .focus-card .by-line {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(242,237,225,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(242,237,225,0.55);
+    text-transform: uppercase;
+  }
+
+  .hero-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .hero-stat {
+    --quote-meta: #51473F;
+    --quote-link: #873625;
+    background: var(--paper-3);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    position: relative;
+  }
+  .hero-stat.quote-up {
+    background: #E7CECA;
+    box-shadow: inset 0 0 0 1px #FF0000;
+    --quote-meta: #60433F;
+    --quote-link: #783B35;
+  }
+  .hero-stat.quote-down {
+    background: #D4DFCF;
+    box-shadow: inset 0 0 0 1px #23543B;
+    --quote-meta: #40553E;
+    --quote-link: #30563B;
+  }
+  .hero-stat .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--quote-meta);
+  }
+  .hero-stat .num {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--ink);
+    margin-top: 10px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat .num .delta {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink-2);
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .hero-stat .desc {
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .hero-stat .source-line { margin-top: 8px; font-size: 9px; letter-spacing: 0.08em; color: var(--quote-meta); }
+  .hero-stat .source-line a { color: var(--quote-link); }
+  .hero-stat .supplemental-link { margin-top: 6px; font-size: 10px; line-height: 1.35; color: var(--ink-2); }
+
+  /* ─── News grid ─────────────────────────────────────── */
+  .news-grid {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 56px;
+  }
+  .news-col h2 { margin: 0; }
+
+  .news-col.world .news-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 36px;
+  }
+  .news-item {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+  }
+  .news-item .num {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 40px;
+    line-height: 0.95;
+    color: var(--ink);
+  }
+  .news-item .num.accent { color: var(--accent); }
+  .news-item .body {
+    font-family: var(--body-tc);
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .news-item .body b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .news-item .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 10px;
+    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+  }
+
+  /* lead news item styling removed — the lead now lives in the hero card */
+
+  /* ─── Social row ────────────────────────────────────── */
+  .social {
+    margin-top: 80px;
+  }
+  .tweet-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .tweet-card {
+    background: var(--paper-3);
+    border-radius: 18px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+  .tweet-card .head { display: flex; gap: 12px; align-items: center; }
+  .tweet-card .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .tweet-card .avatar.musk { background: linear-gradient(135deg, #2A2A2A, #555); }
+  .tweet-card .avatar.trump { background: linear-gradient(135deg, #B68A2E, #8C6517); }
+  .tweet-card .avatar.saylor { background: linear-gradient(135deg, #D24322, #6B2010); }
+  .tweet-card .name-line {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .tweet-card .name {
+    font-family: var(--body-tc);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tweet-card .verified {
+    width: 14px; height: 14px;
+    color: var(--accent);
+  }
+  .tweet-card .handle {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .tweet-card .time {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .tweet-card .content {
+    font-family: var(--body-tc);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    text-wrap: pretty;
+    flex: 1;
+  }
+  .tweet-card .content b { color: var(--ink); font-weight: 700; }
+  .tweet-card .actions {
+    display: flex;
+    gap: 24px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 11px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .tweet-card .actions span {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .tweet-card .actions svg { width: 13px; height: 13px; }
+
+  /* ─── Dividend section ──────────────────────────────── */
+  .dividend {
+    margin-top: 80px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    background: var(--rule);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 36px;
+  }
+  .stat {
+    background: var(--paper);
+    padding: 28px 28px 26px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .stat .num {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 76px;
+    line-height: 0.95;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .stat .num.accent { color: var(--accent); }
+  .stat .num small {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-3);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .stat .desc {
+    font-family: var(--body-tc);
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+
+  .first-look {
+    margin-bottom: 36px;
+    padding: 14px 18px;
+    background: var(--paper-3);
+    border-radius: 10px;
+    font-family: var(--body-tc);
+    font-size: 13px;
+    color: var(--ink-3);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .first-look::before {
+    content: "→";
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 16px;
+  }
+  .first-look b { color: var(--ink); font-weight: 700; }
+
+  /* Two tables side by side */
+  .tables-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .table-block .table-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .table-block .table-sub {
+    font-family: var(--display-tc);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .table-block .table-sub .en {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--ink-3);
+    margin-left: 8px;
+  }
+
+  table.div-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--body-tc);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  table.div-table thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--ink);
+    font-weight: 500;
+  }
+  table.div-table tbody td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule-2);
+    vertical-align: middle;
+  }
+  table.div-table tbody tr.day-break td {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+  table.div-table .date {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 700;
+    width: 50px;
+    letter-spacing: 0.02em;
+  }
+  table.div-table .ticker {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: inline-block;
+    margin-right: 8px;
+  }
+  table.div-table .name {
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 14px;
+  }
+  table.div-table .name-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  table.div-table .otc {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+  }
+  table.div-table .amt {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--ink);
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  table.div-table .amt small {
+    color: var(--ink-3);
+    font-weight: 400;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    margin-left: 2px;
+  }
+  /* tier 2 — amount ≥ 3 */
+  table.div-table .amt.tier-2 {
+    font-size: 19px;
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  /* tier 3 — amount ≥ 5 (same size as tier-2, accent color only) */
+  table.div-table .amt.tier-3 {
+    font-size: 19px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  table.div-table .amt.tier-3 small { color: var(--accent); opacity: 0.7; }
+
+  table.div-table .close {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 70px;
+  }
+  table.div-table .type-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--paper);
+    line-height: 1;
+    vertical-align: middle;
+  }
+  table.div-table .type-pill.權 { background: var(--accent); }
+
+  .table-note {
+    margin-top: 16px;
+    font-family: var(--body-tc);
+    font-size: 12px;
+    color: var(--ink-3);
+    padding: 12px 14px;
+    background: var(--paper-3);
+    border-radius: 8px;
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .table-note::before {
+    content: "→";
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+  .table-note b { color: var(--ink); font-weight: 700; }
+
+  /* ─── Footer ───────────────────────────────────────── */
+  .footer {
+    margin-top: 120px;
+    padding: 48px 0 64px;
+    text-align: center;
+    border-top: 4px double var(--ink);
+  }
+  .footer .end-mark {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 42px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .footer .source {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 16px;
+  }
+  .footer .colophon {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+
+  /* ─── Ornament ─────────────────────────────────────── */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 64px 0 0;
+    color: var(--ink-3);
+  }
+  .ornament .line { flex: 1; height: 1px; background: var(--rule); max-width: 380px; }
+  .ornament .glyph {
+    font-family: var(--display-en);
+    font-style: italic;
+    font-size: 28px;
+    color: var(--accent);
+  }
+
+
+
+  /* Unified responsive production layer */
+  a { color: var(--accent-deep); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .source-line { margin-top: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--ink-3); line-height: 1.45; }
+  .source-line a { font-weight: 700; }
+  .quality-note { margin-top: 18px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: rgba(242,237,225,.58); text-transform: uppercase; }
+  .no-fill { color: var(--ink-3); font-style: italic; }
+  .news-item .body .impact { color: var(--accent-deep); font-weight: 700; }
+  .tweet-card .content .warn { color: var(--ink-3); font-style: italic; }
+  @media (max-width: 980px) {
+    .container { max-width: 100%; padding: 0 22px; }
+    .topbar { gap: 12px; align-items: flex-start; }
+    .topbar, .topbar .left, .topbar .right { flex-direction: column; }
+    .masthead { grid-template-columns: 1fr; gap: 22px; padding: 32px 0 22px; }
+    .masthead h1 { font-size: clamp(58px, 18vw, 86px); }
+    .masthead .en-line { font-size: 34px; }
+    .pulse-inner { padding: 12px 22px; overflow-x: auto; gap: 18px; }
+    .pulse-divider, .pulse-tag { display: none; }
+    .hero { grid-template-columns: 1fr; margin-top: 30px; gap: 18px; }
+    .hero-side { grid-template-columns: 1fr; gap: 12px; }
+    .focus-card { min-height: auto; padding: 30px 26px; border-radius: 20px; }
+    .focus-card .qmark { font-size: 130px; right: 18px; opacity: .45; }
+    .focus-card .takeaway { font-size: 29px; }
+    .focus-card .lead-body { font-size: 17px; line-height: 1.95; }
+    .hero-stat .num { font-size: 42px; }
+    .hero-stat .desc { font-size: 14.5px; line-height: 1.85; }
+    .news-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; }
+    .news-col.world .news-items { grid-template-columns: 1fr; }
+    .news-item .body { font-size: 16.5px; line-height: 2; }
+    .section-head { align-items: flex-start; gap: 14px; }
+    .section-title { font-size: 34px; }
+    .section-head .count { font-size: 38px; }
+    .tweet-row { grid-template-columns: 1fr; }
+    .tweet-card .content { font-size: 16.5px; line-height: 1.95; }
+    .social, .dividend { margin-top: 56px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--rule); padding: 22px; }
+    .stat:last-child { border-bottom: none; }
+    .stat .num { font-size: 54px; }
+    .tables-row { grid-template-columns: 1fr; gap: 36px; }
+    .table-block { overflow-x: auto; }
+    .first-look, .table-note { font-size: 14px; }
+    table.div-table { min-width: 520px; font-size: 15px; }
+    table.div-table .name { font-size: 16px; }
+    table.div-table .amt, table.div-table .close { font-size: 15px; }
+    .footer { margin-top: 70px; }
+  }
+</style>
+<style>
+.signals { margin-top: 80px; }
+.signals .stat .num.zero { color: var(--ink-4); }
+.signals table.div-table .strat { font-family: var(--body-tc); font-size: 13px; font-weight: 700; color: var(--ink); width: 108px; white-space: nowrap; }
+.signals table.div-table .hint { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.signals table.div-table .close { width: 92px; white-space: nowrap; }
+.signals table.div-table .sync { display: inline-block; font-family: var(--body-tc); font-size: 10px; font-weight: 700; line-height: 1.3; padding: 2px 6px; border-radius: 3px; background: var(--accent); color: var(--paper); letter-spacing: 0.04em; white-space: nowrap; }
+.signals .table-note .sync-note { margin-top: 6px; }
+.signals table.div-table .chg { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 500; }
+.signals table.div-table .chg.up { color: #C0392B; }
+.signals table.div-table .chg.down { color: #23543B; }
+.signals table.div-table .chg.flat { color: var(--ink-3); }
+.signals .midday-fail { margin: 10px 0 4px; font-family: var(--body-tc); font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.signals .sec-top { margin: 12px 0 2px; font-family: var(--body-tc); font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--ink); }
+.signals table.div-table tr.sec-head td { padding-top: 26px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+.signals table.div-table tr.sec-head.first td { padding-top: 14px; }
+.signals .sec-name { font-family: var(--body-tc); font-size: 17px; font-weight: 700; color: var(--ink); margin-right: 12px; }
+.signals .sec-meta { font-family: var(--body-tc); font-size: 13px; color: var(--ink-3); margin-right: 10px; }
+.signals .sec-meta b { color: var(--ink); font-weight: 700; }
+.signals .sec-tag { display: inline-block; vertical-align: 2px; font-family: var(--body-tc); font-size: 10.5px; font-weight: 700; line-height: 1.3; padding: 2px 7px; border-radius: 3px; background: var(--accent); color: var(--paper); letter-spacing: 0.04em; }
+@media (max-width: 980px) {
+  .signals { margin-top: 56px; }
+  .signals .table-block { overflow-x: visible; }
+  .signals table.div-table { min-width: 0; }
+  .signals table.div-table thead { display: none; }
+  .signals table.div-table tbody tr { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule-2); }
+  .signals table.div-table tbody tr.day-break { padding-top: 24px; }
+  .signals table.div-table tbody tr.day-break td { border-top: 0; padding-top: 0; }
+  .signals table.div-table tbody td { padding: 0; border: 0; }
+  .signals table.div-table td.strat { grid-row: 1; grid-column: 1 / -1; width: auto; padding-bottom: 8px; font-size: 14px; color: var(--accent); }
+  .signals table.div-table td.strat:empty { display: none; }
+  .signals table.div-table td.namec { grid-row: 2; grid-column: 1; }
+  .signals table.div-table td.hint { grid-row: 3; grid-column: 1; padding-top: 6px; font-size: 14px; }
+  .signals table.div-table td.close { grid-row: 2 / span 2; grid-column: 2; width: auto; align-self: center; font-size: 16px; }
+  .signals table.div-table .chg { font-size: 12px; }
+  .signals table.div-table tbody tr.sec-head { display: block; padding: 28px 0 8px; border-bottom: 2px solid var(--ink); }
+  .signals table.div-table tbody tr.sec-head.first { padding-top: 6px; }
+  .signals table.div-table tbody tr.sec-head td { display: block; padding: 0; border: 0; }
+  .signals table.div-table tbody tr.sec-head td.strat { padding-bottom: 10px; }
+  .signals .sec-name { font-size: 18px; }
+  .signals .sec-meta { display: block; margin-top: 4px; }
+  .signals .sec-tag { margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="left">
+      <span><span class="dot"></span>Morning · 07:00 TPE</span>
+      <span>Official market brief</span>
+    </div>
+    <div class="right">
+      <span>2026-12-29</span>
+      <span><b>TWSE / TPEx</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <header class="masthead">
+    <div>
+      <h1>新聞摘要</h1>
+      <p class="en-line">Market <span class="amp">&amp;</span> Brief</p>
+    </div>
+    <div class="masthead-meta">
+      <div class="row"><span class="label">Date</span><span class="val">Tuesday, 29 December 2026</span></div>
+      <div class="row"><span class="label">中文日期</span><span class="val tc">二〇二六年十二月二十九日　星期二</span></div>
+      <div class="row"><span class="label">Edition</span><span class="val">Daily Express</span></div>
+    </div>
+  </header>
+</div>
+
+<section class="pulse">
+  <div class="pulse-inner">
+    <span class="pulse-item"><span class="lbl">World</span><span class="val">6則</span></span>
+    <span class="pulse-divider"></span>
+    <span class="pulse-item"><span class="lbl">Taiwan</span><span class="val">3則</span></span>
+    <span class="pulse-divider"></span>
+    <span class="pulse-item"><span class="lbl">TX Night 05:00</span><span class="val">38627</span></span>
+    <span class="pulse-divider"></span>
+    <span class="pulse-item"><span class="lbl">BTC</span><span class="val">US$48,639</span></span>
+    <span class="pulse-tag">台股早報</span>
+  </div>
+</section>
+
+<div class="container">
+  <section class="hero">
+    <div class="focus-card">
+      <div class="qmark">&quot;</div>
+      <div>
+        <div class="label">Lead · 早報主結論</div>
+        <div class="takeaway">美軍空襲哈瓦那港，古巴要求聯合國緊急開會</div>
+        <div class="lead-body">美軍空襲哈瓦那港一處軍事設施後，古巴駐聯合國代表古茲曼要求安理會與聯合國大會分別召開緊急會議，並表示古巴有自衛權，但從未計畫攻擊美國。美國總統川普以間諜活動及武器研發等指控為行動辯護，聯合國秘書長古特瑞斯則譴責空襲違反國際法與聯合國憲章，雙方對這場軍事行動的合法性說法迥異。 來源：中央社 日期：2026-12-29 URL</div>
+      </div>
+      <div class="by-line"><span>半島電視台，2026-12-28 / Focus Taiwan，2026-12-28</span><span>Morning · 01 / 03</span></div>
+    </div>
+    <div class="hero-side">
+      <div class="hero-stat quote-up" role="group" title="TX Night · 昨夜盤 05:00，較 2026-12-28 早報上漲；數字旁為期交所公布的漲跌">
+        <div class="lbl">TX Night · 昨夜盤 05:00</div>
+        <div class="num">38627<span class="delta">▲644 / ▲1.70%</span></div>
+        <div class="desc">TX 202701 盤後交易最後成交價，▲644 / ▲1.70%，成交量 30195 口。</div>
+        <div class="source-line">SOURCE · <a href="https://www.taifex.com.tw/cht/3/futDailyMarketReport?queryType=2&amp;marketCode=2&amp;commodity_id=TX&amp;queryDate=2026/12/29">TAIFEX</a></div>
+        
+      </div><div class="hero-stat quote-down" role="group" title="BTC · 早報製作時，較 2026-12-28 早報下跌">
+        <div class="lbl">BTC · 早報製作時</div>
+        <div class="num">US$48,639</div>
+        <div class="desc">擷取時間 07:10 TPE</div>
+        <div class="source-line">SOURCE · <a href="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&amp;vs_currencies=usd">CoinGecko</a></div>
+        
+      </div><div class="hero-stat quote-down" role="group" title="Gold · 現貨金，較 2026-12-28 早報下跌">
+        <div class="lbl">Gold · 現貨金</div>
+        <div class="num">US$3,592.53</div>
+        <div class="desc">現貨金／美元每盎司</div>
+        <div class="source-line">SOURCE · <a href="https://api.gold-api.com/price/XAU">Gold API</a></div>
+        
+      </div><div class="hero-stat" role="group" title="布蘭特原油，較 2026-12-28 早報持平">
+        <div class="lbl">布蘭特原油</div>
+        <div class="num">US$93.05</div>
+        <div class="desc">現貨美元／桶 · 資料日 2026-12-22（EIA 每週公布）</div>
+        <div class="source-line">SOURCE · <a href="https://www.eia.gov/dnav/pet/hist/rbrteD.htm">U.S. EIA</a></div>
+        <div class="supplemental-link">IMF PortWatch · 12/20：3 艘</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="news-grid">
+    <div class="news-col world">
+      <div class="section-head"><div class="left"><div class="eyebrow">World · Headlines</div><div class="section-title">國際<span class="en">World</span></div></div><div class="count">6<sup>則</sup></div></div>
+      <div class="news-items">        <article class="news-item">
+          <div class="num accent">01</div>
+          <div>
+            <div class="body"><b>塞爾維亞學生運動再下一城，化學教授贏得總統選舉。</b>塞爾維亞選舉委員會公布，獲學生運動支持的貝爾格勒大學教授拉多米爾・賽契奇以84.7%得票率勝出。學生名單此前已拿下國會250席中的140席，兩場選舉接連改變貝爾格勒的權力格局。</div>
+            <div class="tag">半島電視台，2026-12-28</div>
+            <div class="source-line">SOURCE · <a href="https://www.aljazeera.com/news/2026/12/28/political-earthquake-serbia-elects-student-backed-professor-as-president">半島電視台，2026-12-28</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">02</div>
+          <div>
+            <div class="body"><b>俄軍襲擊烏克蘭至少8死，普丁承認飛彈曾進入芬蘭。</b>烏克蘭地方機關通報，俄軍在哈爾科夫、札波羅熱與日托米爾等地的攻擊至少造成8人死亡。俄羅斯總統普丁另向芬蘭總統確認，上週有一枚俄方巡弋飛彈越界進入芬蘭，並稱並非蓄意。</div>
+            <div class="tag">War · Security</div>
+            <div class="source-line">SOURCE · <a href="https://www.aljazeera.com/news/2026/12/28/russian-strikes-kill-8-in-ukraine-as-putin-confirms-missile-entered-finland">半島電視台，2026-12-28</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">03</div>
+          <div>
+            <div class="body"><b>孟加拉前總理哈希娜在邊境受阻，稱將再嘗試返國。</b>流亡印度的孟加拉前總理哈希娜抵達兩國邊境後未能入境，並表示會再嘗試。她因鎮壓2024年抗議事件遭判死刑，孟加拉國際罪行法庭首席檢察官表示，若她入境，當局將執行判決。</div>
+            <div class="tag">BBC，2026-12-28</div>
+            <div class="source-line">SOURCE · <a href="https://www.bbc.com/news/articles/cm755z9y31plo">BBC，2026-12-28</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">04</div>
+          <div>
+            <div class="body"><b>喀麥隆演唱會踩踏21死，當局拘留主辦方調查。</b>喀麥隆首都雅溫德一場演唱會發生人群推擠，造成21人死亡、31人受傷。當局已拘留主辦方，並調查非官方售票系統是否讓到場人數遠超過場館可容納的5,000人。</div>
+            <div class="tag">BBC，2026-12-28</div>
+            <div class="source-line">SOURCE · <a href="https://www.bbc.com/news/articles/c3n0019vj08do">BBC，2026-12-28</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">05</div>
+          <div>
+            <div class="body"><b>美元走強，西德州原油跌破每桶80美元。</b>年末交投清淡，美元走強蓋過地緣政治風險對油價的支撐。紐約西德州原油2月期貨跌1.29%、收每桶79.89美元；布倫特原油同月期貨跌0.72%、收90.15美元。</div>
+            <div class="tag">Middle East · Energy</div>
+            <div class="source-line">SOURCE · <a href="https://www.cna.com.tw/news/afe/202612290012.aspx">中央社，2026-12-29</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">06</div>
+          <div>
+            <div class="body"><b>美國國防部將中國記憶體大廠長鑫存儲移出清單。</b>五角大廈在《聯邦公報》宣布，將中國DRAM製造商長鑫存儲移出被認定協助中國軍方的企業清單，並援引一項聯邦上訴法院裁決。國防部同時保留日後依新增或補充理由重新列名的權力。</div>
+            <div class="tag">China · Policy</div>
+            <div class="source-line">SOURCE · <a href="https://www.cna.com.tw/news/aopl/202612290011.aspx">中央社，2026-12-29</a></div>
+          </div>
+        </article></div>
+    </div>
+    <div class="news-col local">
+      <div class="section-head"><div class="left"><div class="eyebrow">Taiwan · Headlines</div><div class="section-title">台灣<span class="en">Taiwan</span></div></div><div class="count">3<sup>則</sup></div></div>
+      <div class="news-items">        <article class="news-item">
+          <div class="num accent">01</div>
+          <div>
+            <div class="body"><b>美國眾議員金映玉訪台，將獲頒大綬景星勳章。</b>外交部表示，美國共和黨籍眾議員金映玉展開四天訪台行程，將會晤總統賴清德並獲頒大綬景星勳章。她在美國眾院外交委員會主持東亞暨太平洋小組，長期支持台美安全合作及台灣的國際參與。</div>
+            <div class="tag">Taiwan · Security</div>
+            <div class="source-line">SOURCE · <a href="https://focustaiwan.tw/politics/202612280020">Focus Taiwan，2026-12-28</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">02</div>
+          <div>
+            <div class="body"><b>2027年最低月薪升至30,900元，育嬰留停…。</b>台灣最低月薪將由29,500元調升至30,900元，最低時薪從196元升至205元，政府估計約261萬名勞工受惠。育嬰留停將擴大至未滿9歲子女的家長，雙親各請滿半年可各多領3個月津貼。</div>
+            <div class="tag">Focus Taiwan，2026-12-28</div>
+            <div class="source-line">SOURCE · <a href="https://focustaiwan.tw/politics/202612280016">Focus Taiwan，2026-12-28</a></div>
+          </div>
+        </article>        <article class="news-item">
+          <div class="num">03</div>
+          <div>
+            <div class="body"><b>台股下跌169.68點，成交金額5,283.6…。</b>加權股價指數28日收在37,870.34點，下跌169.68點，跌幅0.45%，全日成交金額為新台幣5,283.6億元。</div>
+            <div class="tag">Taiwan · Markets</div>
+            <div class="source-line">SOURCE · <a href="https://focustaiwan.tw/business/202612280008">Focus Taiwan，2026-12-28</a></div>
+          </div>
+        </article></div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="social">
+    <div class="section-head"><div class="left"><div class="eyebrow">Social · Topic Voices</div><div class="section-title">話題人物<span class="en">Voices</span></div></div><div class="count">3<sup>位</sup></div></div>
+    <div class="tweet-row">      <article class="tweet-card">
+        <div class="head">
+          <div class="avatar saylor">S</div>
+          <div class="name-line"><span class="name">Michael Saylor</span><span class="handle">@saylor</span></div>
+          <span class="time">12/29 02:32</span>
+        </div>
+        <div class="content"><b>STRC殖利率達12.2%：</b>塞勒指出，在美國交易所掛牌、按市值排名前20的特別股中，STRC以12.2%殖利率居首，次高為9.8%，兩者相差2.4個百分點。</div>
+        <div class="source-line">FIRST PARTY · <a href="https://x.com/saylor/status/2137617740768715038">X @saylor，2026-12-29</a></div>
+      </article>      <article class="tweet-card">
+        <div class="head">
+          <div class="avatar musk">Z</div>
+          <div class="name-line"><span class="name">Volodymyr Zelenskyy</span><span class="handle">Ukraine President</span></div>
+          <span class="time">12/29 05:08</span>
+        </div>
+        <div class="content"><b>烏克蘭青年開發AI助理，已用於會議準備：</b>澤倫斯基表示，烏克蘭青年開發的AI助理已用來彙整各地面臨的問題與現場資訊，他也拿來準備協調會議。他與青年代表討論如何把工具用於支援地方社區及外交人員。</div>
+        <div class="source-line">FIRST PARTY · <a href="https://x.com/ZelenskyyUa/status/2137656892239257690">X @ZelenskyyUa，2026-12-29</a></div>
+      </article>      <article class="tweet-card">
+        <div class="head">
+          <div class="avatar saylor">穆</div>
+          <div class="name-line"><span class="name">穆罕默德・艾爾艾朗</span><span class="handle">@elerianm</span></div>
+          <span class="time">12/28 20:59</span>
+        </div>
+        <div class="content"><b>日圓逼近163，關注日本干預匯市風險：</b>艾爾艾朗指出，美元兌日圓逼近163，日圓是他目前觀察到最疲弱的七大工業國貨幣。他認為日圓貶值將加重日本國內的通膨壓力，匯市干預機率升高也可能波及其他市場。</div>
+        <div class="source-line">FIRST PARTY · <a href="https://x.com/elerianm/status/2137534003007647905">X @elerianm，2026-12-28</a></div>
+      </article></div>
+  </section>
+</div>
+
+<div class="container"><div class="ornament"><div class="line"></div><div class="glyph">§</div><div class="line"></div></div></div>
+
+<div class="container">
+  <section class="signals">
+    <div class="section-head"><div class="left"><div class="eyebrow">Strategy · Chart signals</div><div class="section-title">台股策略訊號<span class="en">Signals</span></div></div><div class="count">15<sup>檔</sup></div></div>
+    <div class="stats"><div class="stat"><div class="lbl">Bottoming</div><div class="num zero">0<small>檔</small></div><div class="desc">築底｜從約 503 檔裡挑</div></div><div class="stat"><div class="lbl">Resonance Breakout</div><div class="num">2<small>檔</small></div><div class="desc">多頭共振突破｜從約 537 檔裡挑</div></div><div class="stat"><div class="lbl">Star Point</div><div class="num">13<small>檔</small></div><div class="desc">星位｜從約 537 檔裡挑</div></div></div>
+    <div class="table-block">
+      <div class="table-title">Previous close · 12/28</div>
+      <div class="table-sub">12/28（一）收盤後出現訊號的個股</div><div class="midday-fail">⚠️ 午間訊號 12/28 的 2332 友訊 收盤後已失效，不在下表。</div><div class="sec-top">12/28 星位最集中的類：電腦及週邊設備 5%、電機機械 5%、電子零組件 3%（全市場 2%）。下表按類分組，最集中的排前面。</div>
+      <table class="div-table"><thead><tr><th>策略</th><th>代號 / 名稱</th><th>線型</th><th style="text-align:right;">收盤</th></tr></thead><tbody>
+            <tr class="">
+              <td class="strat">多頭共振突破</td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2548</span><span class="name">華固</span></span></td>
+              <td class="hint">週線帶量突破 111，等回踩</td>
+              <td class="close">110<span class="chg down">-6.4%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6214</span><span class="name">精誠</span></span></td>
+              <td class="hint">週線帶量突破 204，等回踩</td>
+              <td class="close">214.5<span class="chg down">-8.9%</span></td>
+            </tr>
+            <tr class="sec-head">
+              <td class="strat">星位</td>
+              <td class="sec" colspan="3"><span class="sec-name">電腦及週邊設備類</span><span class="sec-meta">這類 <b>5%</b> 的股票當天出星位（6 檔，含上櫃 3 檔不列）</span><span class="sec-tag">星位特多</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2395</span><span class="name">研華</span></span></td>
+              <td class="hint">已在 1H 回踩到 808 成交（13:00）｜跌破 775.22 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">806<span class="chg down">-0.1%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6206</span><span class="name">飛捷</span></span></td>
+              <td class="hint">已在 1H 回踩到 124.5 成交（10:15）｜跌破 120.88 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">127<span class="chg up">+3.3%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6579</span><span class="name">研揚</span></span></td>
+              <td class="hint">已在 1H 回踩到 165 成交（12:45）｜跌破 160.84 作廢｜類股熱：電腦及週邊設備類</td>
+              <td class="close">164<span class="chg down">-2.4%</span></td>
+            </tr>
+            <tr class="sec-head">
+              <td class="strat"></td>
+              <td class="sec" colspan="3"><span class="sec-name">電機機械類</span><span class="sec-meta">這類 <b>5%</b> 的股票當天出星位（5 檔，含上櫃 3 檔不列）</span><span class="sec-tag">星位特多</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1528</span><span class="name">恩德</span></span></td>
+              <td class="hint">已在 1H 回踩到 18.9 成交（10:45）｜跌破 17.98 作廢</td>
+              <td class="close">18.55<span class="chg down">-1.6%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">1597</span><span class="name">直得</span></span></td>
+              <td class="hint">已在 1H 回踩到 124.5 成交（10:15）｜跌破 118.38 作廢</td>
+              <td class="close">132<span class="chg up">+6.5%</span></td>
+            </tr>
+            <tr class="sec-head">
+              <td class="strat"></td>
+              <td class="sec" colspan="3"><span class="sec-name">電子零組件類</span><span class="sec-meta">這類 <b>3%</b> 的股票當天出星位（7 檔，含上櫃 3 檔不列）</span><span class="sec-tag">星位特多</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2308</span><span class="name">台達電</span></span></td>
+              <td class="hint">已在 1H 回踩到 1015 成交（09:15）｜跌破 989.01 作廢｜類股熱：電子零組件類</td>
+              <td class="close">1045<span class="chg up">+1.0%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6269</span><span class="name">台郡</span></span></td>
+              <td class="hint">已在 1H 回踩到 52 成交（12:00）｜跌破 49.95 作廢｜類股熱：電子零組件類</td>
+              <td class="close">51.1<span class="chg down">-1.7%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6449</span><span class="name">鈺邦</span></span></td>
+              <td class="hint">已在 1H 回踩到 109.5 成交（10:45）｜跌破 104.4 作廢｜類股熱：電子零組件類</td>
+              <td class="close">109<span class="chg down">-0.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">8103</span><span class="name">瀚荃</span></span></td>
+              <td class="hint">等 1H 回踩到 69.5 再買｜跌破 67.13 作廢｜類股熱：電子零組件類</td>
+              <td class="close">72.2<span class="chg up">+4.3%</span></td>
+            </tr>
+            <tr class="sec-head">
+              <td class="strat"></td>
+              <td class="sec" colspan="3"><span class="sec-name">半導體類</span><span class="sec-meta">這類 <b>3%</b> 的股票當天出星位（6 檔，含上櫃 2 檔不列）</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2379</span><span class="name">瑞昱</span></span></td>
+              <td class="hint">已在 1H 回踩到 843 成交（09:45）｜跌破 816.18 作廢</td>
+              <td class="close">890<span class="chg up">+7.2%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">2449</span><span class="name">京元電子</span></span></td>
+              <td class="hint">已在 1H 回踩到 162 成交（10:45）｜跌破 152.35 作廢</td>
+              <td class="close">160.5<span class="chg down">-0.9%</span></td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">3450</span><span class="name">聯鈞</span></span></td>
+              <td class="hint">已在 1H 回踩到 249 成交（10:45）｜跌破 233.27 作廢</td>
+              <td class="close">248.5</td>
+            </tr>
+            <tr class="">
+              <td class="strat"></td>
+              <td class="namec"><span class="name-cell"><span class="ticker">6526</span><span class="name">達發</span></span></td>
+              <td class="hint">已在 1H 回踩到 886 成交（10:45）｜跌破 862.14 作廢</td>
+              <td class="close">878<span class="chg up">+0.8%</span></td>
+            </tr></tbody></table>
+      <div class="table-note"><div><b>投資有風險，請自行評估線型。</b>買進後一個月內最高漲到 +5%／+10% 的機率（近 3 年回測；括號＝同一天同時間隨便買）：築底 66%／46%（62%／41%）、多頭共振突破 59%／34%（59%／36%）、星位 70%／48%（62%／39%）。組合有挑過、只有 3 年，實際可能偏低。<div class="sync-note">星位按類分組：同一類當天出星位至少 5 檔（上市上櫃一起數，含還在等回踩的）才列，表上只列上市。近 3 年這樣留下的星位，一個月內漲到 +10%：58%（同時間隨便買 44%）；被拿掉的 45%（38%）。舊年代沒有 15 分 K，考不了。另有 6 檔星位所在的類當天不到 5 檔，沒列。</div><div class="sync-note">標「星位特多」＝那一類當天出星位的比例是全市場 2 倍以上（至少 3 檔、那類至少 20 檔）。近 3 年，那一類隔天隨便買一檔，一個月內漲到 +10%：48%（全市場 43%）；舊年代沒有資料可考。</div><div class="sync-note">類股熱＝同一類最近 5 天很多檔出星位，或很多檔漲 10% 以上。近 3 年標到的星位一個月內漲到 +10%：56%（隨便買 44%），沒標的 44%（36%）；2008～2023 熱的那一類隨便買 38%（全市場 33%）。</div></div></div>
+      <div class="source-line">資料來源 · 證交所、櫃買中心收盤行情（還原權息）；只用到當天收盤為止的資料。</div>
+    </div>
+  </section>
+</div>
+
+
+<div class="container">
+  <section class="dividend">
+    <div class="section-head"><div class="left"><div class="eyebrow">Dividend · Official data</div><div class="section-title">除權息<span class="en">Radar</span></div></div><div class="count" style="font-size:22px;color:var(--ink-3);font-style:italic;">TWSE / TPEx</div></div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">MOPS Announcements</div><div class="num">5<small>件</small></div><div class="desc">昨日交易所原始公告</div></div>
+      <div class="stat"><div class="lbl">Next 7 Days</div><div class="num accent">13<small>檔</small></div><div class="desc">12/29–01/05 一週內個股全數展開</div></div>
+      <div class="stat"><div class="lbl">1–2 Months</div><div class="num">0<small>檔</small></div><div class="desc">01/29–02/28 已排程個股</div></div>
+    </div>
+    <div class="table-block" style="margin-bottom:42px;"><div class="table-title">First Look</div><div class="table-sub">MOPS 原始公告追蹤</div><table class="div-table"><thead><tr><th style="width:50px;">除權息日</th><th>代號 / 名稱</th><th style="text-align:right;">配息 / 配股</th><th style="text-align:right;">昨日收盤價</th></tr></thead><tbody>
+            <tr class="">
+              <td class="date">02/11</td>
+              <td><span class="name-cell"><span class="ticker">6613</span><span class="name">朋億*</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">224</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">01/06</td>
+              <td><span class="name-cell"><span class="ticker">1437</span><span class="name">勤益控</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">30.15</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">03/11</td>
+              <td><span class="name-cell"><span class="ticker">2330</span><span class="name">台積電</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">2120</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">03/18</td>
+              <td><span class="name-cell"><span class="ticker">5306</span><span class="name">桂盟</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">83.6</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/28</td>
+              <td><span class="name-cell"><span class="ticker">5284</span><span class="name">jpp-KY</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">待補 <small></small></td>
+              <td class="close">147.5</td>
+            </tr></tbody></table><div class="table-note"><div><b>資料來源 ·</b> 公開資訊觀測站 MOPS；週一補查週六、週日公告，其餘日只查上一日。公告先列入，配息／配股金額待補時保留，補齊當日顯示完整數值，隔日自動移除。</div></div></div>
+    <div class="tables-row">
+      <div class="table-block"><div class="table-title">One Week · 一週內</div><div class="table-sub">本週除權息<span class="en">12/29–01/05</span></div><table class="div-table"><thead><tr><th style="width:50px;">日期</th><th>代號 / 名稱</th><th style="text-align:right;">配息 / 配股</th><th style="text-align:right;">昨日收盤價</th></tr></thead><tbody>
+            <tr class="">
+              <td class="date">12/29</td>
+              <td><span class="name-cell"><span class="ticker">4556</span><span class="name">旭然</span><span class="type-pill">權</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">增資 0.07091722 / 77元 <small></small></td>
+              <td class="close">93.6</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6488</span><span class="name">環球晶</span><span class="type-pill">息</span><span class="otc">OTC</span></span></td>
+              <td class="amt tier-3">6 <small>元</small></td>
+              <td class="close">532</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/30</td>
+              <td><span class="name-cell"><span class="ticker">1707</span><span class="name">葡萄王</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">1.9 <small>元</small></td>
+              <td class="close">78</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">2247</span><span class="name">汎德永業</span><span class="type-pill">息</span></span></td>
+              <td class="amt tier-3">5 <small>元</small></td>
+              <td class="close">202</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6831</span><span class="name">邁科</span><span class="type-pill">權</span></span></td>
+              <td class="amt ">增資 0.05925925 / 190元 <small></small></td>
+              <td class="close">199</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">7631</span><span class="name">聚賢研發-創</span><span class="type-pill">息</span></span></td>
+              <td class="amt ">1.986552 <small>元</small></td>
+              <td class="close">96.5</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">12/31</td>
+              <td><span class="name-cell"><span class="ticker">6885</span><span class="name">全福生技</span><span class="type-pill">權</span></span></td>
+              <td class="amt ">增資 0.29302598 / 22元 <small></small></td>
+              <td class="close">23.15</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">6763</span><span class="name">綠界科技*</span><span class="type-pill">息</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">0.8 <small>元</small></td>
+              <td class="close">35.95</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">01/04</td>
+              <td><span class="name-cell"><span class="ticker">3265</span><span class="name">台星科</span><span class="type-pill">權</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">增資 0.12439303 / 85元 <small></small></td>
+              <td class="close">102.5</td>
+            </tr>
+            <tr class="day-break">
+              <td class="date">01/05</td>
+              <td><span class="name-cell"><span class="ticker">2454</span><span class="name">聯發科</span><span class="type-pill">息</span></span></td>
+              <td class="amt tier-3">24.5 <small>元</small></td>
+              <td class="close">3475</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">3026</span><span class="name">禾伸堂</span><span class="type-pill">權</span></span></td>
+              <td class="amt ">增資 0.04219655 / 235元 <small></small></td>
+              <td class="close">311.5</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">4919</span><span class="name">新唐</span><span class="type-pill">權</span></span></td>
+              <td class="amt ">增資 0.1105222 / 95元 <small></small></td>
+              <td class="close">112.5</td>
+            </tr>
+            <tr class="">
+              <td class="date"></td>
+              <td><span class="name-cell"><span class="ticker">5483</span><span class="name">中美晶</span><span class="type-pill">息</span><span class="otc">OTC</span></span></td>
+              <td class="amt ">2.8 <small>元</small></td>
+              <td class="close">148.5</td>
+            </tr></tbody></table></div>
+      <div class="table-block"><div class="table-title">1-2 個月內 遠期除權息</div><div class="table-sub">遠期除權息<span class="en">01/29–02/28</span></div><table class="div-table"><thead><tr><th style="width:50px;">日期</th><th>代號 / 名稱</th><th style="text-align:right;">配息 / 配股</th><th style="text-align:right;">昨日收盤價</th></tr></thead><tbody><tr><td colspan="4" class="source-line">目前沒有符合條件的個股。</td></tr></tbody></table><div class="table-note"><div><b>資料來源 ·</b> TWSE / TPEx OpenAPI；昨日收盤價使用官方最近收盤資料，不可得則顯示 —。</div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="container"><footer class="footer"><div class="end-mark">END OF BRIEF</div><div class="source">資料：TWSE · TAIFEX · TPEx · 各新聞來源與人物原文</div><div class="colophon">2026/12/29 · 台股早報</div></footer></div>
+</body>
+</html>
