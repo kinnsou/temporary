@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-27T11:00:40Z",
-    "sourceCount": 791,
-    "includedCount": 783
+    "updatedAt": "2026-12-28T11:00:40Z",
+    "sourceCount": 794,
+    "includedCount": 786
   },
   "words": [
+    {
+      "word": "certainly",
+      "meaning": "當然",
+      "example": "I can certainly help you.",
+      "translation": "我當然可以幫你。",
+      "firstSeen": "2026-12-28",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "candy",
+      "meaning": "糖果",
+      "example": "There is some candy in the bag.",
+      "translation": "袋子裡有一些糖果。",
+      "firstSeen": "2026-12-28",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "problem",
+      "meaning": "問題",
+      "example": "We solved the problem together.",
+      "translation": "我們一起解決了這個問題。",
+      "firstSeen": "2026-12-28",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "spoon",
       "meaning": "湯匙",
