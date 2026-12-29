@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-28T11:00:40Z",
-    "sourceCount": 794,
-    "includedCount": 786
+    "updatedAt": "2026-12-29T11:00:34Z",
+    "sourceCount": 797,
+    "includedCount": 789
   },
   "words": [
+    {
+      "word": "cheese",
+      "meaning": "起司",
+      "example": "I like cheese on my toast.",
+      "translation": "我喜歡在吐司上加起司。",
+      "firstSeen": "2026-12-29",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "naturally",
+      "meaning": "自然地",
+      "example": "She smiled naturally when she saw her dog.",
+      "translation": "她看到自己的狗，就很自然地笑了。",
+      "firstSeen": "2026-12-29",
+      "pos": [
+        "adv"
+      ]
+    },
+    {
+      "word": "slowly",
+      "meaning": "慢慢地",
+      "example": "The turtle walked slowly across the grass.",
+      "translation": "烏龜慢慢地走過草地。",
+      "firstSeen": "2026-12-29",
+      "pos": [
+        "adv"
+      ]
+    },
     {
       "word": "certainly",
       "meaning": "當然",

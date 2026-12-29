@@ -8,6 +8,11 @@
 
 ## 已教單字列表
 
+### 2026-12-29
+- cheese（起司）
+- naturally（自然地）
+- slowly（慢慢地）
+
 ### 2026-12-28
 - certainly（當然）
 - candy（糖果）
