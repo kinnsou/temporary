@@ -1,10 +1,41 @@
 {
   "meta": {
-    "updatedAt": "2026-12-29T11:00:34Z",
-    "sourceCount": 797,
-    "includedCount": 789
+    "updatedAt": "2026-12-30T11:00:47Z",
+    "sourceCount": 800,
+    "includedCount": 792
   },
   "words": [
+    {
+      "word": "toward",
+      "meaning": "朝；向",
+      "example": "The dog ran toward the door.",
+      "translation": "那隻狗朝門口跑去。",
+      "firstSeen": "2026-12-30",
+      "pos": [
+        "prep"
+      ]
+    },
+    {
+      "word": "island",
+      "meaning": "島；島嶼",
+      "example": "We took a boat to the island.",
+      "translation": "我們搭船到那座島。",
+      "firstSeen": "2026-12-30",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "fire",
+      "meaning": "火；火災；開除",
+      "example": "The manager fired him last week.",
+      "translation": "經理上週開除了他。",
+      "firstSeen": "2026-12-30",
+      "pos": [
+        "n",
+        "v"
+      ]
+    },
     {
       "word": "cheese",
       "meaning": "起司",
