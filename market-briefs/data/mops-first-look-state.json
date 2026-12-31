@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T07:10:00+08:00",
+  "updated_at": "2027-01-01T07:10:00+08:00",
   "rows": [
     {
       "market": "MOPS",
@@ -19,8 +19,8 @@
       "announcement_time": "17:27:44",
       "announcement_at": "2026-11-05T17:27:44+08:00",
       "fetched_at": "2026-11-07T07:10:00+08:00",
-      "last_close": "229",
-      "last_close_date": "2026-12-30",
+      "last_close": "229.5",
+      "last_close_date": "2026-12-31",
       "mops_rechecked_on": "2026-11-07",
       "amount_pending": "true"
     },
@@ -42,8 +42,8 @@
       "announcement_time": "17:34:38",
       "announcement_at": "2026-11-09T17:34:38+08:00",
       "fetched_at": "2026-11-11T10:57:00+08:00",
-      "last_close": "30.2",
-      "last_close_date": "2026-12-30",
+      "last_close": "30.3",
+      "last_close_date": "2026-12-31",
       "mops_rechecked_on": "2026-11-11",
       "amount_pending": "true"
     },
@@ -65,8 +65,8 @@
       "announcement_time": "20:48:21",
       "announcement_at": "2026-11-10T20:48:21+08:00",
       "fetched_at": "2026-11-12T07:11:35+08:00",
-      "last_close": "2175",
-      "last_close_date": "2026-12-30",
+      "last_close": "2150",
+      "last_close_date": "2026-12-31",
       "mops_rechecked_on": "2026-11-12",
       "amount_pending": "true"
     },
@@ -88,8 +88,8 @@
       "announcement_time": "16:10:39",
       "announcement_at": "2026-11-13T16:10:39+08:00",
       "fetched_at": "2026-11-16T07:10:00+08:00",
-      "last_close": "83.7",
-      "last_close_date": "2026-12-30",
+      "last_close": "85.5",
+      "last_close_date": "2026-12-31",
       "mops_rechecked_on": "2026-11-16",
       "amount_pending": "true"
     }
