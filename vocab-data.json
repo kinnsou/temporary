@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2026-12-30T11:00:47Z",
-    "sourceCount": 800,
-    "includedCount": 792
+    "updatedAt": "2026-12-31T11:00:38Z",
+    "sourceCount": 803,
+    "includedCount": 795
   },
   "words": [
+    {
+      "word": "plate",
+      "meaning": "盤子",
+      "example": "I put my sandwich on a plate.",
+      "translation": "我把三明治放在盤子上。",
+      "firstSeen": "2026-12-31",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "pool",
+      "meaning": "游泳池",
+      "example": "We swam in the pool after school.",
+      "translation": "我們放學後在游泳池游泳。",
+      "firstSeen": "2026-12-31",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "floor",
+      "meaning": "地板；樓層",
+      "example": "The cat is sleeping on the floor.",
+      "translation": "那隻貓正在地板上睡覺。",
+      "firstSeen": "2026-12-31",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "toward",
       "meaning": "朝；向",
