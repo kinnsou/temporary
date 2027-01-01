@@ -1,10 +1,41 @@
 {
   "meta": {
-    "updatedAt": "2026-12-31T11:00:38Z",
-    "sourceCount": 803,
-    "includedCount": 795
+    "updatedAt": "2027-01-01T11:00:39Z",
+    "sourceCount": 806,
+    "includedCount": 798
   },
   "words": [
+    {
+      "word": "dry",
+      "meaning": "擦乾；乾的",
+      "example": "I dry my hands with a towel after I wash them.",
+      "translation": "我洗完手後會用毛巾把手擦乾。",
+      "firstSeen": "2027-01-01",
+      "pos": [
+        "v",
+        "adj"
+      ]
+    },
+    {
+      "word": "no",
+      "meaning": "沒有；一個也沒有",
+      "example": "There is no milk in the fridge.",
+      "translation": "冰箱裡沒有牛奶。",
+      "firstSeen": "2027-01-01",
+      "pos": [
+        "det"
+      ]
+    },
+    {
+      "word": "shirt",
+      "meaning": "襯衫",
+      "example": "My dad wore a blue shirt to work yesterday.",
+      "translation": "我爸爸昨天穿了一件藍色襯衫去上班。",
+      "firstSeen": "2027-01-01",
+      "pos": [
+        "n"
+      ]
+    },
     {
       "word": "plate",
       "meaning": "盤子",
