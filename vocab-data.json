@@ -1,10 +1,40 @@
 {
   "meta": {
-    "updatedAt": "2027-01-01T11:00:39Z",
-    "sourceCount": 806,
-    "includedCount": 798
+    "updatedAt": "2027-01-02T11:00:34Z",
+    "sourceCount": 809,
+    "includedCount": 801
   },
   "words": [
+    {
+      "word": "cool",
+      "meaning": "涼爽的",
+      "example": "The air feels cool this morning.",
+      "translation": "今天早上的空氣涼涼的。",
+      "firstSeen": "2027-01-02",
+      "pos": [
+        "adj"
+      ]
+    },
+    {
+      "word": "meal",
+      "meaning": "一餐",
+      "example": "We shared a meal after the game.",
+      "translation": "比賽結束後，我們一起吃了一餐。",
+      "firstSeen": "2027-01-02",
+      "pos": [
+        "n"
+      ]
+    },
+    {
+      "word": "serious",
+      "meaning": "嚴重的；認真的",
+      "example": "This is a serious problem.",
+      "translation": "這是個很嚴重的問題。",
+      "firstSeen": "2027-01-02",
+      "pos": [
+        "adj"
+      ]
+    },
     {
       "word": "dry",
       "meaning": "擦乾；乾的",
